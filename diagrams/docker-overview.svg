@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="docker-overview-title docker-overview-desc">
+  <title id="docker-overview-title">Dockerfile, image, container</title>
+  <desc id="docker-overview-desc">docker build turns a Dockerfile into an image. The image is pushed to a registry. docker run starts containers from the same image.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="docker-overview-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="400"/>
+  <rect class="box" x="20" y="60" width="150" height="80"/>
+  <text class="name" x="95" y="96">Dockerfile</text>
+  <text class="sub" x="95" y="115">the build steps</text>
+  <rect class="box key" x="300" y="60" width="160" height="80"/>
+  <text class="name" x="380" y="87">Image</text>
+  <text class="sub" x="380" y="106">app + Python</text>
+  <text class="sub" x="380" y="123">+ libraries</text>
+  <rect class="box" x="590" y="25" width="150" height="65"/>
+  <text class="name" x="665" y="53.5">Container</text>
+  <text class="sub" x="665" y="72.5">API</text>
+  <rect class="box" x="590" y="110" width="150" height="65"/>
+  <text class="name" x="665" y="138.5">Container</text>
+  <text class="sub" x="665" y="157.5">worker</text>
+  <rect class="box" x="300" y="225" width="160" height="75"/>
+  <text class="name" x="380" y="258.5">Registry</text>
+  <text class="sub" x="380" y="277.5">stores images</text>
+  <rect class="box" x="590" y="225" width="150" height="75"/>
+  <text class="name" x="665" y="249.5">Server</text>
+  <text class="sub" x="665" y="268.5">runs the</text>
+  <text class="sub" x="665" y="285.5">same image</text>
+  <polyline class="line" points="170,100 300,100" marker-end="url(#docker-overview-arrow)"/>
+  <text class="label mid" x="235" y="92">docker build</text>
+  <polyline class="line" points="460,85 525,85 525,57 590,57" marker-end="url(#docker-overview-arrow)"/>
+  <polyline class="line" points="460,115 525,115 525,142 590,142" marker-end="url(#docker-overview-arrow)"/>
+  <text class="label" x="478" y="162">docker run</text>
+  <polyline class="line" points="380,140 380,225" marker-end="url(#docker-overview-arrow)"/>
+  <text class="label end" x="370" y="187">docker push</text>
+  <polyline class="line" points="460,262 590,262" marker-end="url(#docker-overview-arrow)"/>
+  <text class="label mid" x="525" y="254">docker pull</text>
+  <text class="caption" x="380" y="382">Fig. 1.  One Dockerfile makes one image. One image can start many containers.</text>
+</svg>

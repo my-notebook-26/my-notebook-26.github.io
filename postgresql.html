@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostgreSQL</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="notes">
+<nav><a href="index.html">All topics</a><a href="postgresql.html" aria-current=page>Notes</a><a href="postgresql-questions.html">Questions</a><span>4 of 7</span></nav>
+<main>
+<h1 id="postgresql"><span class="n">4</span><span>PostgreSQL</span></h1>
+<p class="jump"><a href="#1-tables-and-keys">1. Tables and keys</a> <a href="#2-joins-and-the-n1-problem">2. Joins and the N+1 problem</a> <a href="#3-index">3. Index</a> <a href="#4-transaction">4. Transaction</a> <a href="#5-row-lock">5. Row lock</a> <a href="#6-connection-pool">6. Connection pool</a> <a href="#7-migration">7. Migration</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
+<p class="lead"><strong>PostgreSQL is a relational database: it stores data on disk in tables with fixed columns, and is queried with SQL.</strong></p>
+<p>It is the app's <strong>source of truth</strong>: it keeps the permanent data, while Redis keeps data that is temporary or can be rebuilt. The code reaches it through <strong>SQLAlchemy</strong>, a Python library whose <strong>ORM</strong> (Object-Relational Mapper) maps each table to a class and each row to an object.</p>
+<p><img alt="From the API to the disk: SQLAlchemy, the driver and PostgreSQL" src="diagrams/postgresql-overview.svg" /></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Column type</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td>any text; as fast as <code>varchar(n)</code></td>
+</tr>
+<tr>
+<td><code>bigint</code>, <code>uuid</code></td>
+<td>IDs</td>
+</tr>
+<tr>
+<td><code>numeric(10,2)</code></td>
+<td>money: exact. <code>double precision</code> is faster but rounds</td>
+</tr>
+<tr>
+<td><code>timestamptz</code></td>
+<td>a moment in time; saved as UTC, the original time zone is not kept</td>
+</tr>
+<tr>
+<td><code>jsonb</code></td>
+<td>data whose shape changes from row to row; can be searched and indexed</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-tables-and-keys"><span class="n">1</span><span>Tables and keys</span></h2>
+<p class="lead"><strong>A primary key identifies one row; a foreign key must match a row in another table, so the database itself refuses broken links.</strong></p>
+<p><img alt="Tables: one user has many projects, one project has many files" src="diagrams/postgresql-tables.svg" /></p>
+<pre><code class="language-sql">CREATE TABLE users (
+    id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email text NOT NULL UNIQUE
+);
+CREATE TABLE projects (
+    id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    owner_id   bigint NOT NULL REFERENCES users (id) ON DELETE RESTRICT,
+    name       text NOT NULL,
+    status     text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done')),
+    files_done int NOT NULL DEFAULT 0,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE files (
+    id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    project_id bigint NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+    name       text NOT NULL
+);
+CREATE TABLE project_members (                -- many-to-many
+    project_id bigint REFERENCES projects (id) ON DELETE CASCADE,
+    user_id    bigint REFERENCES users (id) ON DELETE CASCADE,
+    PRIMARY KEY (project_id, user_id)         -- the same pair cannot be added twice
+);
+</code></pre>
+<ul>
+<li><strong><code>ON DELETE RESTRICT</code>:</strong> a user who still owns projects cannot be deleted.</li>
+<li><strong><code>ON DELETE CASCADE</code>:</strong> deleting a project also deletes its files.</li>
+<li>A column accepts <code>NULL</code> unless it says <code>NOT NULL</code>.</li>
+</ul>
+<p>Setup shared by the Python examples:</p>
+<pre><code class="language-python">from fastapi import Depends, FastAPI, HTTPException, Query
+from sqlalchemy import ForeignKey, create_engine, delete, select, text
+from sqlalchemy.orm import (DeclarativeBase, Mapped, Session, mapped_column,
+                            relationship, selectinload, sessionmaker)
+
+engine = create_engine(&quot;postgresql+psycopg2://postgres:secret@localhost:5432/app&quot;)
+SessionLocal = sessionmaker(bind=engine)
+app = FastAPI()
+
+class Base(DeclarativeBase):
+    pass
+
+class Project(Base):
+    __tablename__ = &quot;projects&quot;
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int]
+    name: Mapped[str]
+    status: Mapped[str] = mapped_column(server_default=&quot;pending&quot;)
+    files_done: Mapped[int] = mapped_column(server_default=&quot;0&quot;)
+    files: Mapped[list[&quot;File&quot;]] = relationship()
+
+class File(Base):
+    __tablename__ = &quot;files&quot;
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey(&quot;projects.id&quot;))
+    name: Mapped[str]
+
+def get_db():
+    with SessionLocal() as db:                <span class="c"># always closed, also on an error</span>
+        yield db
+</code></pre>
+<h2 id="2-joins-and-the-n1-problem"><span class="n">2</span><span>Joins and the N+1 problem</span></h2>
+<p class="lead"><strong>A join combines rows from two tables that share a key. N+1 means one query for a list, then one more query for every row in it.</strong></p>
+<p><img alt="N+1: 21 queries for 20 projects, compared with 2 queries" src="diagrams/postgresql-n-plus-one.svg" /></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Join</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INNER JOIN</code></td>
+<td>only rows with a match in both tables</td>
+</tr>
+<tr>
+<td><code>LEFT JOIN</code></td>
+<td>every row of the left table; missing values on the right are <code>NULL</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-sql">SELECT p.name, count(f.id) AS files           -- 0 for a project without files
+FROM projects p
+LEFT JOIN files f ON f.project_id = p.id
+GROUP BY p.id;
+</code></pre>
+<pre><code class="language-python">@app.get(&quot;/projects&quot;)
+def list_projects(
+    search: str = &quot;&quot;, page: int = Query(1, ge=1), db: Session = Depends(get_db)
+):
+    query = (
+        select(Project)
+        .options(selectinload(Project.files)) <span class="c"># one query for all the files</span>
+        .where(Project.name.ilike(f&quot;{search}%&quot;))  <span class="c"># a parameter: no SQL injection</span>
+        .order_by(Project.id.desc())          <span class="c"># no ORDER BY = no fixed order</span>
+        .limit(20).offset((page - 1) * 20)
+    )
+    return [
+        {&quot;name&quot;: p.name, &quot;files&quot;: [f.name for f in p.files]} for p in db.scalars(query)
+    ]
+</code></pre>
+<ul>
+<li><strong>SQL injection:</strong> user input that runs as SQL. Never build a query with an f-string; pass values as parameters.</li>
+<li>A large <code>OFFSET</code> is slow, because the skipped rows are still read. For deep pages, continue from the last ID: <code>WHERE id &lt; 980</code>.</li>
+</ul>
+<h2 id="3-index"><span class="n">3</span><span>Index</span></h2>
+<p class="lead"><strong>An index is a sorted copy of one or more columns that points to the rows, so PostgreSQL finds them without reading the whole table.</strong></p>
+<p><img alt="Index: a full table scan compared with an index lookup" src="diagrams/postgresql-index.svg" /></p>
+<p>The default type is a <strong>B-tree</strong>. It works for <code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code> and <code>ORDER BY</code>.</p>
+<pre><code class="language-sql">CREATE TABLE events (
+    id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    project_id bigint NOT NULL,
+    message    text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_events_project_time ON events (project_id, created_at);
+
+EXPLAIN ANALYZE                               -- runs the query and shows how it ran
+SELECT * FROM events WHERE project_id = 42 ORDER BY created_at DESC LIMIT 20;
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Test on 1 million rows</th>
+<th>Plan</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>without the index</td>
+<td><code>Parallel Seq Scan</code>, then <code>Sort</code></td>
+<td>19 ms</td>
+</tr>
+<tr>
+<td>with the index</td>
+<td><code>Index Scan Backward</code></td>
+<td>0.02 ms</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Column order matters:</strong> <code>(project_id, created_at)</code> helps a filter on <code>project_id</code>, or on both. It helps little with <code>created_at</code> alone.</li>
+<li>A primary key and a <code>UNIQUE</code> column get an index automatically. A <strong>foreign key does not</strong>.</li>
+<li>Each index uses disk space and makes <code>INSERT</code> and <code>UPDATE</code> slower, so index only what is often filtered, joined or sorted.</li>
+</ul>
+<h2 id="4-transaction"><span class="n">4</span><span>Transaction</span></h2>
+<p class="lead"><strong>A transaction groups several changes: all are saved (<code>COMMIT</code>) or none are (<code>ROLLBACK</code>).</strong></p>
+<p><img alt="Transaction: commit saves both changes, an error undoes both" src="diagrams/postgresql-transaction.svg" /></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>ACID</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Atomicity</strong></td>
+<td>all changes or none</td>
+</tr>
+<tr>
+<td><strong>Consistency</strong></td>
+<td>keys and other constraints are never left broken</td>
+</tr>
+<tr>
+<td><strong>Isolation</strong></td>
+<td>other transactions do not see unfinished changes</td>
+</tr>
+<tr>
+<td><strong>Durability</strong></td>
+<td>after <code>COMMIT</code>, the data survives a crash</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">def replace_files(db: Session, project_id: int, names: list[str]):
+    try:
+        db.execute(delete(File).where(File.project_id == project_id))
+        db.add_all([File(project_id=project_id, name=n) for n in names])
+        db.commit()                           <span class="c"># both changes are saved together</span>
+    except Exception:
+        db.rollback()                         <span class="c"># the old files are still there</span>
+        raise
+</code></pre>
+<ul>
+<li><strong><code>flush()</code></strong> sends the SQL but does not save it. Only <code>commit()</code> saves.</li>
+<li>Keep transactions short. Do not call an AI service or send an email inside one: its locks and its connection stay busy.</li>
+</ul>
+<h2 id="5-row-lock"><span class="n">5</span><span>Row lock</span></h2>
+<p class="lead"><strong><code>SELECT … FOR UPDATE</code> locks the row until the transaction ends, so a second worker must wait and then reads the new value.</strong></p>
+<p><img alt="Row lock: worker B waits until worker A commits" src="diagrams/postgresql-row-lock.svg" /></p>
+<p>Without the lock, both workers read 4 and both write 5. One update is lost (<strong>lost update</strong>).</p>
+<pre><code class="language-python">def finish_file(db: Session, project_id: int, total: int):
+    project = db.scalars(
+        select(Project)
+        .where(Project.id == project_id)
+        .with_for_update()                    <span class="c"># wait for the lock</span>
+    ).one()
+    project.files_done += 1
+    if project.files_done == total:
+        project.status = &quot;done&quot;
+    db.commit()                               <span class="c"># saves and releases the lock</span>
+
+def add_member_once(db: Session, project_id: int, user_id: int) -&gt; bool:
+    result = db.execute(
+        text(&quot;INSERT INTO project_members VALUES (:project, :user) &quot;
+             &quot;ON CONFLICT DO NOTHING&quot;),
+        {&quot;project&quot;: project_id, &quot;user&quot;: user_id},
+    )
+    db.commit()
+    return result.rowcount == 1               <span class="c"># False: the row was already there</span>
+</code></pre>
+<ul>
+<li>For a simple counter, one statement is enough: <code>UPDATE projects SET files_done = files_done + 1 WHERE id = 7</code>.</li>
+<li><strong>Deadlock:</strong> A waits for B and B waits for A. PostgreSQL stops one of them with an error. Lock rows in the same order everywhere, and retry.</li>
+</ul>
+<h2 id="6-connection-pool"><span class="n">6</span><span>Connection pool</span></h2>
+<p class="lead"><strong>A connection pool keeps database connections open and lends them to requests, because opening a new one each time is slow.</strong></p>
+<p><img alt="Connection pool: requests borrow connections and give them back" src="diagrams/postgresql-pool.svg" /></p>
+<p>Each process has its own pool. PostgreSQL usually allows 100 connections in total (<code>max_connections</code>), so count all of them:</p>
+<p><code>4 API processes × (5 + 10) = 60 connections</code>, before any worker is added.</p>
+<pre><code class="language-python">engine = create_engine(
+    &quot;postgresql+psycopg2://postgres:secret@localhost:5432/app&quot;,
+    pool_size=5,                              <span class="c"># kept open (5 is the default)</span>
+    max_overflow=10,                          <span class="c"># extra when busy (10 is the default)</span>
+    pool_pre_ping=True,                       <span class="c"># replace dead connections</span>
+)
+</code></pre>
+<h2 id="7-migration"><span class="n">7</span><span>Migration</span></h2>
+<p class="lead"><strong>A migration is a file that changes the tables step by step. It is kept in git, so every database gets the same changes in the same order.</strong></p>
+<p><img alt="Migration: Alembic applies the missing files and records the version" src="diagrams/postgresql-migration.svg" /></p>
+<pre><code class="language-python"># migrations/versions/a1b2_add_priority.py
+from alembic import op
+import sqlalchemy as sa
+
+revision = &quot;a1b2&quot;
+down_revision = None                          <span class="c"># ID of the migration before this</span>
+
+def upgrade():
+    op.add_column(
+        &quot;projects&quot;,
+        sa.Column(&quot;priority&quot;, sa.Integer(), nullable=False, server_default=&quot;1&quot;),
+    )
+
+def downgrade():
+    op.drop_column(&quot;projects&quot;, &quot;priority&quot;)    <span class="c"># the data in the column is lost</span>
+</code></pre>
+<pre><code class="language-bash">alembic revision --autogenerate -m &quot;add priority&quot;   <span class="c"># writes a draft: read it first</span>
+alembic upgrade head                                <span class="c"># apply all missing migrations</span>
+alembic downgrade -1                                <span class="c"># undo the last one</span>
+</code></pre>
+<ul>
+<li>A new <code>NOT NULL</code> column needs a <code>server_default</code> if the table already has rows.</li>
+<li>Autogenerate does not see a rename. It writes "drop the old column, add a new one", which deletes the data.</li>
+</ul>
+<h2 id="when-not-to-use-it">When not to use it</h2>
+<ul>
+<li>Temporary data that is read all the time: use Redis.</li>
+<li>Large files: keep them in object storage such as S3, and save only the path in PostgreSQL.</li>
+<li>Heavy reports over billions of rows: use a column-based database such as ClickHouse or BigQuery.</li>
+</ul>
+<h2 id="common-mistakes">Common mistakes</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Foreign key without an index</td>
+<td>joins and deletes on the parent table are slow</td>
+<td><code>CREATE INDEX</code> on the foreign key</td>
+</tr>
+<tr>
+<td><code>index=True</code> on a primary key</td>
+<td>a second, useless copy of the same index</td>
+<td>remove it: a primary key already has one</td>
+</tr>
+<tr>
+<td><code>ILIKE '%word%'</code> on a large table</td>
+<td>a normal index cannot help, so all rows are read</td>
+<td>a <code>pg_trgm</code> GIN index</td>
+</tr>
+<tr>
+<td><code>CREATE INDEX</code> on a busy table</td>
+<td>nobody can write until it is built</td>
+<td><code>CREATE INDEX CONCURRENTLY</code></td>
+</tr>
+<tr>
+<td>Money in <code>double precision</code></td>
+<td>small rounding errors add up</td>
+<td><code>numeric</code></td>
+</tr>
+<tr>
+<td>One session shared by several threads</td>
+<td>mixed-up or failed transactions</td>
+<td>one session per thread (<code>scoped_session</code>)</td>
+</tr>
+<tr>
+<td>No <code>ROLLBACK</code> after an error</td>
+<td>every later query in that transaction fails</td>
+<td><code>rollback()</code> in <code>except</code></td>
+</tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Previous and next topic"><a class="prev" href="docker.html">← Docker</a><a class="next" href="http-and-rest.html">HTTP and REST →</a></nav>
+</main>
+</body>
+</html>

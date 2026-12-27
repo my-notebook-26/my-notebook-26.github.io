@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370" width="760" height="370" role="img" aria-labelledby="redis-overview-title redis-overview-desc">
+  <title id="redis-overview-title">Where Redis sits in a backend</title>
+  <desc id="redis-overview-desc">The client calls FastAPI. FastAPI and the worker both use Redis for fast temporary data and PostgreSQL for permanent data.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="redis-overview-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="370"/>
+  <rect class="box" x="20" y="135" width="110" height="70"/>
+  <text class="name" x="75" y="166">Client</text>
+  <text class="sub" x="75" y="185">browser or app</text>
+  <rect class="box" x="215" y="135" width="120" height="70"/>
+  <text class="name" x="275" y="166">FastAPI</text>
+  <text class="sub" x="275" y="185">handles requests</text>
+  <rect class="box key" x="400" y="35" width="200" height="95"/>
+  <text class="name" x="500" y="69.5">Redis (in RAM)</text>
+  <text class="sub" x="500" y="88.5">cache, counters, sessions,</text>
+  <text class="sub" x="500" y="105.5">locks, job queue</text>
+  <rect class="box" x="400" y="215" width="200" height="85"/>
+  <text class="name" x="500" y="244.5">PostgreSQL</text>
+  <text class="sub" x="500" y="263.5">permanent data, on a</text>
+  <text class="sub" x="500" y="280.5">separate server (AWS RDS)</text>
+  <rect class="box" x="645" y="135" width="100" height="70"/>
+  <text class="name" x="695" y="166">Worker</text>
+  <text class="sub" x="695" y="185">does slow jobs</text>
+  <polyline class="line" points="130,158 215,158" marker-end="url(#redis-overview-arrow)"/>
+  <text class="label mid" x="172" y="150">request</text>
+  <polyline class="line" points="215,184 130,184" marker-end="url(#redis-overview-arrow)"/>
+  <text class="label mid" x="172" y="201">response</text>
+  <polyline class="line" points="275,135 275,82 400,82" marker-end="url(#redis-overview-arrow)"/>
+  <text class="label mid" x="337" y="74">fast, temporary</text>
+  <polyline class="line" points="275,205 275,257 400,257" marker-end="url(#redis-overview-arrow)"/>
+  <text class="label mid" x="337" y="249">permanent</text>
+  <polyline class="line" points="695,135 695,82 600,82" marker-end="url(#redis-overview-arrow)"/>
+  <polyline class="line" points="695,205 695,257 600,257" marker-end="url(#redis-overview-arrow)"/>
+  <text class="caption" x="380" y="352">Fig. 1.  Redis holds fast, temporary data. PostgreSQL holds permanent data.</text>
+</svg>

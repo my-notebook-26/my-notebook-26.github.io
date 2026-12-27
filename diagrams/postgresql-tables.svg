@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-labelledby="postgresql-tables-title postgresql-tables-desc">
+  <title id="postgresql-tables-title">Tables and keys</title>
+  <desc id="postgresql-tables-desc">One user has many projects and one project has many files. The table project_members links projects and users, many to many.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="postgresql-tables-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="380"/>
+  <rect class="box" x="20" y="50" width="160" height="90"/>
+  <text class="name" x="100" y="82">users</text>
+  <text class="sub" x="100" y="101">id (PK)</text>
+  <text class="sub" x="100" y="118">email</text>
+  <rect class="box key" x="300" y="50" width="160" height="90"/>
+  <text class="name" x="380" y="82">projects</text>
+  <text class="sub" x="380" y="101">id (PK)</text>
+  <text class="sub" x="380" y="118">owner_id (FK)</text>
+  <rect class="box" x="580" y="50" width="160" height="90"/>
+  <text class="name" x="660" y="82">files</text>
+  <text class="sub" x="660" y="101">id (PK)</text>
+  <text class="sub" x="660" y="118">project_id (FK)</text>
+  <rect class="box" x="140" y="225" width="200" height="90"/>
+  <text class="name" x="240" y="257">project_members</text>
+  <text class="sub" x="240" y="276">project_id (FK)</text>
+  <text class="sub" x="240" y="293">user_id (FK)</text>
+  <polyline class="line" points="300,95 180,95" marker-end="url(#postgresql-tables-arrow)"/>
+  <text class="label mid" x="240" y="87">owner_id</text>
+  <text class="label mid" x="240" y="114">many → one</text>
+  <polyline class="line" points="580,95 460,95" marker-end="url(#postgresql-tables-arrow)"/>
+  <text class="label mid" x="520" y="87">project_id</text>
+  <text class="label mid" x="520" y="114">many → one</text>
+  <polyline class="line" points="170,225 170,182 100,182 100,140" marker-end="url(#postgresql-tables-arrow)"/>
+  <polyline class="line" points="310,225 310,182 380,182 380,140" marker-end="url(#postgresql-tables-arrow)"/>
+  <text class="label" x="360" y="262">many-to-many: a user has many projects,</text>
+  <text class="label" x="360" y="280">and a project has many users</text>
+  <text class="caption" x="380" y="362">Fig. 2.  A foreign key (FK) holds the primary key (PK) of another table.</text>
+</svg>

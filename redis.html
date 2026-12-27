@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redis</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="notes">
+<nav><a href="index.html">All topics</a><a href="redis.html" aria-current=page>Notes</a><a href="redis-questions.html">Questions</a><span>1 of 7</span></nav>
+<main>
+<h1 id="redis"><span class="n">1</span><span>Redis</span></h1>
+<p class="jump"><a href="#1-cache">1. Cache</a> <a href="#2-rate-limit">2. Rate limit</a> <a href="#3-job-queue">3. Job queue</a> <a href="#4-session">4. Session</a> <a href="#5-lock">5. Lock</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
+<p class="lead"><strong>Redis is an in-memory key-value database (NoSQL). Its data stays in RAM, so reads and writes often take less than a millisecond.</strong></p>
+<p>It runs beside the main database. PostgreSQL keeps the permanent data, often on a separate server such as <strong>AWS RDS</strong>. The app connects to it over the network, with the URL from the env file. Redis keeps data that is temporary or can be rebuilt.</p>
+<p><img alt="Redis beside the database: FastAPI and the worker use both" src="diagrams/redis-overview.svg" /></p>
+<ul>
+<li><strong>TTL (time to live):</strong> seconds until Redis deletes a key by itself.</li>
+<li><strong>Atomic:</strong> Redis runs one command at a time, so no other command can interrupt it halfway.</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>What it holds</th>
+<th>Common use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>String</strong></td>
+<td>text, a number or bytes</td>
+<td>cache, counter, session, lock</td>
+</tr>
+<tr>
+<td><strong>Hash</strong></td>
+<td>fields and values under one key</td>
+<td>user profile</td>
+</tr>
+<tr>
+<td><strong>List</strong></td>
+<td>values in the order they were added</td>
+<td>job queue</td>
+</tr>
+<tr>
+<td><strong>Set</strong></td>
+<td>unique values, no order</td>
+<td>unique visitors, tags</td>
+</tr>
+<tr>
+<td><strong>Sorted set</strong></td>
+<td>unique values ordered by a score</td>
+<td>leaderboard</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-cache"><span class="n">1</span><span>Cache</span></h2>
+<p class="lead"><strong>Cache-aside: read Redis first; on a miss, read the database and save a copy with a TTL.</strong></p>
+<p><img alt="Cache-aside: check Redis, read the database on a miss, save a copy" src="diagrams/redis-cache-aside.svg" /></p>
+<p>Setup shared by all examples:</p>
+<pre><code class="language-python">import json
+import secrets
+
+import redis
+from celery import Celery
+from fastapi import FastAPI, HTTPException
+
+app = FastAPI()
+r = redis.Redis(host=&quot;localhost&quot;, port=6379, decode_responses=True)
+</code></pre>
+<pre><code class="language-python">@app.get(&quot;/projects/{project_id}&quot;)
+def get_project(project_id: int):
+    key = f&quot;project:{project_id}&quot;
+
+    cached = r.get(key)                         <span class="c"># 2. check the cache</span>
+    if cached is not None:
+        return json.loads(cached)               <span class="c"># hit: no database call</span>
+
+    project = load_project(project_id)          <span class="c"># 3. miss: read the database</span>
+    if project is None:
+        raise HTTPException(404, &quot;Project not found&quot;)
+
+    r.set(key, json.dumps(project), ex=300)     <span class="c"># 4. save a copy for 5 minutes</span>
+    return project
+
+
+@app.put(&quot;/projects/{project_id}&quot;)
+def rename_project(project_id: int, name: str):
+    save_project_name(project_id, name)         <span class="c"># update the database first</span>
+    r.delete(f&quot;project:{project_id}&quot;)           <span class="c"># then delete the old copy</span>
+    return {&quot;status&quot;: &quot;saved&quot;}
+</code></pre>
+<h2 id="2-rate-limit"><span class="n">2</span><span>Rate limit</span></h2>
+<p class="lead"><strong>Fixed window: count each user's requests with <code>INCR</code>, and let the counter expire after 60 seconds.</strong></p>
+<p><img alt="Rate limit: add one to a counter, refuse above 20" src="diagrams/redis-rate-limit.svg" /></p>
+<pre><code class="language-python">def check_rate_limit(user_id: str):
+    key = f&quot;rate:{user_id}&quot;
+    with r.pipeline() as pipe:                  <span class="c"># both commands run as one transaction</span>
+        pipe.incr(key)
+        pipe.expire(key, 60, nx=True)           <span class="c"># NX: set the TTL only if there is none</span>
+        count, _ = pipe.execute()
+    if count &gt; 20:
+        raise HTTPException(429, &quot;Too many requests&quot;)
+</code></pre>
+<h2 id="3-job-queue"><span class="n">3</span><span>Job queue</span></h2>
+<p class="lead"><strong>The API adds a message to a Redis list and answers at once; a separate worker does the slow work.</strong></p>
+<p><img alt="Job queue: the API pushes a message and a worker takes it" src="diagrams/redis-job-queue.svg" /></p>
+<ul>
+<li><strong>Acknowledge (ack):</strong> the worker says the job is finished.</li>
+<li><strong>Visibility timeout:</strong> how long Redis waits for the ack before another worker gets the job. Celery's default is 1 hour.</li>
+</ul>
+<pre><code class="language-python">celery_app = Celery(&quot;app&quot;, broker=&quot;redis://localhost:6379/0&quot;)
+celery_app.conf.update(
+    task_acks_late=True,                                    <span class="c"># acknowledge after the task finishes</span>
+    broker_transport_options={&quot;visibility_timeout&quot;: 7200},  <span class="c"># must be longer than the longest task</span>
+)
+
+@celery_app.task
+def translate_project(project_id: int):
+    if already_translated(project_id):          <span class="c"># the same job can arrive twice</span>
+        return
+    run_translation(project_id)
+
+
+@app.post(&quot;/projects/{project_id}/translate&quot;, status_code=202)
+def start_translation(project_id: int):
+    translate_project.delay(project_id)         <span class="c"># LPUSH to Redis, returns at once</span>
+    return {&quot;status&quot;: &quot;queued&quot;}
+</code></pre>
+<h2 id="4-session"><span class="n">4</span><span>Session</span></h2>
+<p class="lead"><strong>The server keeps the login in Redis under a random ID; the browser keeps only that ID in a cookie.</strong></p>
+<p><img alt="Session: the browser sends an ID and Redis returns the user" src="diagrams/redis-session.svg" /></p>
+<p>Each request restarts the 30 minutes. If Redis does not know the ID, the user must log in again.</p>
+<pre><code class="language-python">SESSION_TTL = 1800                                          <span class="c"># 30 minutes</span>
+
+def create_session(user_id: str) -&gt; str:
+    session_id = secrets.token_urlsafe(32)                  <span class="c"># random, cannot be guessed</span>
+    r.set(f&quot;session:{session_id}&quot;, user_id, ex=SESSION_TTL)
+    return session_id                                       <span class="c"># send as an HttpOnly, Secure cookie</span>
+
+def get_session_user(session_id: str) -&gt; str | None:
+    return r.getex(f&quot;session:{session_id}&quot;, ex=SESSION_TTL)  <span class="c"># read and restart the 30 minutes</span>
+
+def logout(session_id: str):
+    r.delete(f&quot;session:{session_id}&quot;)                       <span class="c"># works at once, on every server</span>
+</code></pre>
+<h2 id="5-lock"><span class="n">5</span><span>Lock</span></h2>
+<p class="lead"><strong><code>SET lock:job9 &lt;token&gt; NX EX 30</code> works only if the key does not exist, so only one worker gets the lock.</strong></p>
+<p><img alt="Lock: worker A gets the key and worker B is refused" src="diagrams/redis-lock.svg" /></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SET lock:job9</code></td>
+<td>save a value under this key, the name of the lock</td>
+</tr>
+<tr>
+<td><code>&lt;token&gt;</code></td>
+<td>random text that shows which worker owns the lock</td>
+</tr>
+<tr>
+<td><code>NX</code></td>
+<td>only if the key does <strong>n</strong>ot e<strong>x</strong>ist</td>
+</tr>
+<tr>
+<td><code>EX 30</code></td>
+<td><strong>ex</strong>pire: delete the key after 30 seconds, also if the worker crashes</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Redis answers <code>OK</code> (got the lock) or <code>(nil)</code> (another worker has it).</li>
+<li>It must be one command. If a worker checked first and saved second, two workers could both see "free".</li>
+<li>If the work takes longer than 30 seconds, a second worker can start. For work that must never run twice, add a unique constraint in the database.</li>
+</ul>
+<pre><code class="language-python">release_lock = r.register_script(&quot;&quot;&quot;
+if redis.call('get', KEYS[1]) == ARGV[1] then
+    return redis.call('del', KEYS[1])
+end
+return 0
+&quot;&quot;&quot;)
+
+def run_once(job_id: str) -&gt; bool:
+    key = f&quot;lock:{job_id}&quot;
+    token = secrets.token_hex(16)               <span class="c"># proves who owns the lock</span>
+    if not r.set(key, token, nx=True, ex=30):
+        return False                            <span class="c"># another worker has it</span>
+    try:
+        do_work(job_id)
+    finally:
+        release_lock(keys=[key], args=[token])  <span class="c"># delete only our own lock</span>
+    return True
+</code></pre>
+<h2 id="when-not-to-use-it">When not to use it</h2>
+<ul>
+<li>It would be the only copy of data you cannot lose.</li>
+<li>You need joins or complex queries: use PostgreSQL.</li>
+<li>Only one process needs the data: a Python dictionary is enough.</li>
+<li>The data is much larger than the RAM.</li>
+</ul>
+<h2 id="common-mistakes">Common mistakes</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cache key without a TTL</td>
+<td>old data stays, and memory fills up</td>
+<td><code>SET … EX &lt;seconds&gt;</code></td>
+</tr>
+<tr>
+<td>Database updated, cache not deleted</td>
+<td>users see old data until the TTL ends</td>
+<td>update the database, then <code>DEL</code> the key</td>
+</tr>
+<tr>
+<td><code>EXPIRE</code> without <code>NX</code> in a rate limit</td>
+<td>each request restarts the window, so it may never end</td>
+<td><code>EXPIRE key 60 NX</code> (Redis 7.0+)</td>
+</tr>
+<tr>
+<td>Limit checked first, counted later</td>
+<td>requests at the same moment all pass the check</td>
+<td><code>INCR</code> first, then check the result</td>
+</tr>
+<tr>
+<td>Visibility timeout shorter than the task</td>
+<td>a second worker runs the same job</td>
+<td>make the timeout longer than the longest task</td>
+</tr>
+<tr>
+<td>Job queue on a Redis that removes keys when full</td>
+<td>waiting jobs can disappear</td>
+<td><code>maxmemory-policy noeviction</code></td>
+</tr>
+<tr>
+<td><code>KEYS *</code> in app code</td>
+<td>blocks every other client while it runs</td>
+<td><code>SCAN</code></td>
+</tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Previous and next topic"><a class="next" href="celery.html">Celery →</a></nav>
+</main>
+</body>
+</html>

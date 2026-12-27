@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTTP and REST questions</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="notes">
+<nav><a href="index.html">All topics</a><a href="http-and-rest.html">Notes</a><a href="http-and-rest-questions.html" aria-current=page>Questions</a><span>5 of 7</span></nav>
+<main>
+<h1 id="http-and-rest-interview-questions"><span class="n">5</span><span>HTTP and REST interview <em>questions</em></span></h1>
+<p>To learn the topic first, read <a href="http-and-rest.html">HTTP and REST</a>.</p>
+<h2 id="10-most-asked-questions">10 most asked questions</h2>
+<details>
+<summary><span class="n">1</span><span>What happens when a browser opens https://example.com/projects?</span></summary>
+<p><strong>Find the server's address, open a secure connection, send the request, and show the response.</strong></p>
+<ul>
+<li><strong>DNS:</strong> the name <code>example.com</code> is turned into an IP address.</li>
+<li><strong>TCP:</strong> browser and server open a connection (3-way handshake).</li>
+<li><strong>TLS:</strong> the server proves who it is with a certificate, and both agree on encryption keys.</li>
+<li><strong>HTTP:</strong> the browser sends <code>GET /projects</code> with its headers.</li>
+<li>Often a <strong>load balancer or proxy</strong> receives it and passes it to one of the application servers.</li>
+<li>The application checks the login, reads the database and answers with a status code, headers and a body.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">2</span><span>What makes an API RESTful?</span></summary>
+<p><strong>URLs name resources, HTTP methods say what to do with them, and every request is complete on its own.</strong></p>
+<ul>
+<li><strong>Resources:</strong> <code>/projects/7</code>, not <code>/getProject?id=7</code>.</li>
+<li><strong>Uniform interface:</strong> the same methods and status codes mean the same thing everywhere.</li>
+<li><strong>Stateless:</strong> the server keeps no memory of earlier requests.</li>
+<li><strong>Cacheable:</strong> responses say whether they may be reused.</li>
+<li>The other rules are client–server, layered system and, as an option, code on demand.</li>
+<li>Most APIs called REST do not follow every rule. Links inside responses (<strong>HATEOAS</strong>) are often left out.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">3</span><span>What is the difference between POST, PUT and PATCH?</span></summary>
+<p><strong><code>POST</code> creates something new, <code>PUT</code> replaces the whole resource, and <code>PATCH</code> changes only the fields that are sent.</strong></p>
+<ul>
+<li><code>POST /projects</code>: the server chooses the new ID. Not idempotent.</li>
+<li><code>PUT /projects/7</code>: the client sends every field. Idempotent.</li>
+<li><code>PATCH /projects/7</code>: the client sends <code>{"name": "New"}</code>, and the rest stays the same.</li>
+<li>A common bug: an update built as <code>PUT</code> with missing fields sets them to empty.</li>
+<li><code>POST</code> is also used for actions, such as <code>/projects/7/archive</code>.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">4</span><span>What does idempotent mean, and which methods are idempotent?</span></summary>
+<p><strong>Sending the request once or many times leaves the server in the same state; this is true for <code>GET</code>, <code>PUT</code> and <code>DELETE</code>.</strong></p>
+<ul>
+<li>It is about the state on the server, not the answer. The first <code>DELETE</code> can give <code>204</code> and the second <code>404</code>.</li>
+<li><code>POST</code> is not idempotent. <code>PATCH</code> is not guaranteed to be.</li>
+<li><strong>Safe</strong> is different: a safe method, such as <code>GET</code>, does not change data at all.</li>
+<li>Why it matters: after a lost connection, idempotent requests can be sent again without risk.</li>
+<li>A <code>POST</code> becomes safe to repeat with an <strong>idempotency key</strong>.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">5</span><span>What is the difference between 401 and 403, and between 400 and 422?</span></summary>
+<p><strong><code>401</code> means "not logged in", <code>403</code> means "logged in, but not allowed"; <code>400</code> is a broken request, <code>422</code> is a readable request with wrong values.</strong></p>
+<ul>
+<li><strong>401:</strong> the token is missing, wrong or expired. Logging in can help.</li>
+<li><strong>403:</strong> logging in again does not help, because the permission is missing.</li>
+<li><strong>404 instead of 403:</strong> hides that the resource exists.</li>
+<li><strong>400 or 422:</strong> both are used for validation errors. FastAPI uses <code>422</code>, also for broken JSON. The important thing is to use the same one everywhere.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">6</span><span>What is the difference between HTTP and HTTPS?</span></summary>
+<p><strong>HTTPS is HTTP sent through an encrypted TLS connection.</strong></p>
+<ul>
+<li><strong>Encryption:</strong> others on the network cannot read the content.</li>
+<li><strong>Integrity:</strong> changes on the way are noticed.</li>
+<li><strong>Identity:</strong> the certificate shows that the server really is <code>example.com</code>.</li>
+<li>TLS is the modern version of SSL. SSL is old and no longer safe.</li>
+<li>The path, headers and body are encrypted. The server name is normally still visible.</li>
+<li>In practice, TLS often ends at the load balancer or proxy, which then calls the application inside the private network.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">7</span><span>What changed between HTTP/1.1, HTTP/2 and HTTP/3?</span></summary>
+<p><strong>Methods, headers and status codes stayed the same; the way the data travels became faster.</strong></p>
+<ul>
+<li><strong>HTTP/1.1:</strong> one connection is reused, but answers come one after another. A slow one blocks the next (<strong>head-of-line blocking</strong>).</li>
+<li><strong>HTTP/2:</strong> many requests share one connection at the same time (<strong>multiplexing</strong>), and headers are compressed. A lost TCP packet still delays all of them.</li>
+<li><strong>HTTP/3:</strong> uses <strong>QUIC</strong> over UDP. A lost packet delays only the request it belongs to, and connecting is faster.</li>
+<li>Usually the proxy or load balancer handles this, and the application code does not change.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">8</span><span>What is CORS, and what is a preflight request?</span></summary>
+<p><strong>CORS lets an API tell the browser which other origins may read its responses; a preflight is the <code>OPTIONS</code> request with which the browser asks first.</strong></p>
+<ul>
+<li>An <strong>origin</strong> is scheme + host + port. <code>localhost:3000</code> and <code>localhost:8000</code> are two origins.</li>
+<li>Preflight is sent for <code>PUT</code>, <code>PATCH</code>, <code>DELETE</code>, a JSON body, or headers such as <code>Authorization</code>.</li>
+<li>The server answers with <code>Access-Control-Allow-Origin</code>, <code>-Methods</code> and <code>-Headers</code>.</li>
+<li>CORS protects the browser's user. It does not protect the API, because other programs ignore it.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">9</span><span>What is the difference between offset and cursor pagination?</span></summary>
+<p><strong>Offset skips a number of rows; a cursor continues after the last row the client has seen.</strong></p>
+<ul>
+<li><strong>Offset:</strong> <code>LIMIT 20 OFFSET 40</code>. Simple and allows page numbers, but the skipped rows are still read, so deep pages are slow.</li>
+<li>If a row is added or deleted between two requests, offset can repeat or miss a row.</li>
+<li><strong>Cursor:</strong> <code>WHERE id &gt; 40 ORDER BY id LIMIT 20</code>. Stays fast with an index and does not shift.</li>
+<li>Weak point of a cursor: no jump to a certain page, and the sort order must be unique.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">10</span><span>When would you choose GraphQL, gRPC or WebSocket instead of REST?</span></summary>
+<p><strong>REST is the normal choice for a public API; the others solve one special problem each.</strong></p>
+<ul>
+<li><strong>GraphQL:</strong> the client chooses the exact fields in one request. Useful when screens need very different data. Harder to cache and to limit.</li>
+<li><strong>gRPC:</strong> small binary messages and a strict contract over HTTP/2. Good between internal services; browsers need an extra proxy.</li>
+<li><strong>WebSocket:</strong> both sides can send at any time. Good for chat and shared editing.</li>
+<li>If only the server sends updates, <strong>SSE</strong> is simpler than WebSocket.</li>
+</ul>
+</details>
+
+<h2 id="5-practice-situations">5 practice situations</h2>
+<details>
+<summary><span class="n">11</span><span>A client sends a payment, the connection drops, and it does not know if it worked. How do you prevent paying twice?</span></summary>
+<p><strong>The client sends the same idempotency key on every retry, and the server runs each key only once.</strong></p>
+<ul>
+<li>The client creates a random key per payment, not per request, and sends it in the <code>Idempotency-Key</code> header.</li>
+<li>The server saves the key with a <strong>unique constraint</strong>, in the same transaction as the payment.</li>
+<li>Same key and same data: return the saved answer.</li>
+<li>Same key and different data: refuse with <code>422</code> or <code>409</code>.</li>
+<li>First request still running: answer <code>409</code>, and the client tries again later.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">12</span><span>The API works in Postman, but the browser shows a CORS error. What do you check?</span></summary>
+<p><strong>Only browsers check CORS, so look at the preflight in the Network tab and compare it with the server's CORS settings.</strong></p>
+<ul>
+<li>Is the page's exact origin allowed? Scheme and port count, and there must be no <code>/</code> at the end.</li>
+<li>Are the method and all headers allowed, such as <code>Authorization</code>?</li>
+<li>With cookies: the origin must be named, <code>*</code> does not work, and <code>Access-Control-Allow-Credentials: true</code> is needed.</li>
+<li>Does something refuse <code>OPTIONS</code> before the CORS code runs, such as a proxy or a login check?</li>
+<li>Sometimes the real problem is a <code>500</code> or <code>502</code>: that error response has no CORS headers, so the browser reports CORS. Check the server log.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">13</span><span>An export takes two minutes, and users get 504 Gateway Timeout. What do you change?</span></summary>
+<p><strong>Do not keep the request open; answer <code>202</code> with a job ID and do the work in a background worker.</strong></p>
+<ul>
+<li><code>504</code> comes from the proxy, which stopped waiting. The work may still be running on the server.</li>
+<li><code>POST /exports</code> → save the job, put it in a queue, return <code>202</code> with <code>Location: /jobs/9</code>.</li>
+<li>The client polls <code>GET /jobs/9</code>, or gets a webhook or SSE updates.</li>
+<li>When it is done, the job contains a download link.</li>
+<li>A longer proxy timeout only hides the problem: open requests hold workers and connections, and a retry starts the work again.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">14</span><span>You must rename a field in a response that mobile apps already use. How do you do it?</span></summary>
+<p><strong>Add the new field and keep the old one until nobody uses it, because old app versions cannot be updated by force.</strong></p>
+<ul>
+<li>Return both <code>name</code> and <code>title</code> for a while, and mark the old field as deprecated in the docs.</li>
+<li>Measure how many clients still use old versions, then announce an end date.</li>
+<li>For many breaking changes at once, create <code>/v2</code> and run it beside <code>/v1</code>.</li>
+<li><strong>Safe changes:</strong> a new optional input field, or a new output field.</li>
+<li><strong>Breaking changes:</strong> removing or renaming a field, changing its type, making an input required.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">15</span><span>Two people edit the same project, and the second save overwrites the first. How can the API prevent this?</span></summary>
+<p><strong>The client sends back the version it has edited, and the server refuses the save if that version is no longer current.</strong></p>
+<ul>
+<li><code>GET /projects/7</code> returns <code>ETag: "v3"</code>.</li>
+<li>The client saves with <code>If-Match: "v3"</code>.</li>
+<li>If the project is now at version 4, the server answers <code>412 Precondition Failed</code>, and the client loads the new version.</li>
+<li>In the database: <code>UPDATE … SET version = 4 WHERE id = 7 AND version = 3</code>. No changed row means someone else was faster.</li>
+<li>This is an <strong>optimistic lock</strong>: nobody waits, and conflicts are found when saving.</li>
+</ul>
+</details>
+<nav class="pager" aria-label="Previous and next topic"><a class="prev" href="postgresql-questions.html">← PostgreSQL</a><a class="next" href="fastapi-request-flow-questions.html">FastAPI request flow →</a></nav>
+</main>
+</body>
+</html>

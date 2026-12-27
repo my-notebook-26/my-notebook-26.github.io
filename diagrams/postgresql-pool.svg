@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="postgresql-pool-title postgresql-pool-desc">
+  <title id="postgresql-pool-title">Connection pool</title>
+  <desc id="postgresql-pool-desc">Requests borrow an open connection from the pool inside the API process and give it back. The pool keeps five connections to PostgreSQL open.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="postgresql-pool-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="360"/>
+  <rect class="box" x="20" y="45" width="120" height="55"/>
+  <text class="name" x="80" y="77.5">Request 1</text>
+  <rect class="box" x="20" y="125" width="120" height="55"/>
+  <text class="name" x="80" y="157.5">Request 2</text>
+  <rect class="box" x="20" y="205" width="120" height="55"/>
+  <text class="name" x="80" y="237.5">Request 3</text>
+  <rect class="box key" x="290" y="85" width="170" height="135"/>
+  <text class="name" x="375" y="130.5">Pool (SQLAlchemy)</text>
+  <text class="sub" x="375" y="149.5">5 connections open,</text>
+  <text class="sub" x="375" y="166.5">up to 10 more</text>
+  <text class="sub" x="375" y="183.5">when busy</text>
+  <rect class="box" x="590" y="85" width="150" height="135"/>
+  <text class="name" x="665" y="139.5">PostgreSQL</text>
+  <text class="sub" x="665" y="158.5">at most 100</text>
+  <text class="sub" x="665" y="175.5">connections</text>
+  <polyline class="line" points="140,72 215,72 215,120 290,120" marker-end="url(#postgresql-pool-arrow)"/>
+  <polyline class="line" points="140,152 290,152" marker-end="url(#postgresql-pool-arrow)"/>
+  <polyline class="line" points="140,232 215,232 215,185 290,185" marker-end="url(#postgresql-pool-arrow)"/>
+  <text class="label" x="225" y="72">1. borrow, 3. give back</text>
+  <polyline class="line" points="460,152 590,152" marker-end="url(#postgresql-pool-arrow)"/>
+  <text class="label mid" x="525" y="144">2. run SQL</text>
+  <text class="label mid" x="380" y="295">All 15 busy: the next request waits up to 30 seconds, then gets an error.</text>
+  <text class="caption" x="380" y="342">Fig. 7.  Requests borrow an open connection and give it back.</text>
+</svg>

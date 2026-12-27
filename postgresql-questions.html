@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostgreSQL questions</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="notes">
+<nav><a href="index.html">All topics</a><a href="postgresql.html">Notes</a><a href="postgresql-questions.html" aria-current=page>Questions</a><span>4 of 7</span></nav>
+<main>
+<h1 id="postgresql-interview-questions"><span class="n">4</span><span>PostgreSQL interview <em>questions</em></span></h1>
+<p>To learn the topic first, read <a href="postgresql.html">PostgreSQL</a>.</p>
+<h2 id="10-most-asked-questions">10 most asked questions</h2>
+<details>
+<summary><span class="n">1</span><span>What is the difference between SQL and NoSQL databases, and when is PostgreSQL the right choice?</span></summary>
+<p><strong>A SQL database has fixed tables linked by keys and strong transactions; a NoSQL database has a flexible structure and leaves more checks to the application.</strong></p>
+<ul>
+<li><strong>PostgreSQL (SQL):</strong> data with clear relations, such as users, projects and orders, where wrong data is not acceptable.</li>
+<li><strong>MongoDB (NoSQL, documents):</strong> records whose structure differs a lot from one to the next.</li>
+<li><strong>Redis (NoSQL, key-value):</strong> fast, temporary data.</li>
+<li>PostgreSQL also stores JSON in a <code>jsonb</code> column that can be indexed, so a few flexible fields do not need a second database.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">2</span><span>What is a transaction, and what does ACID mean?</span></summary>
+<p><strong>A transaction is a group of changes that are all saved or all undone; ACID is the list of guarantees it gives.</strong></p>
+<ul>
+<li><strong>Atomicity:</strong> all changes or none.</li>
+<li><strong>Consistency:</strong> keys and constraints always hold.</li>
+<li><strong>Isolation:</strong> other transactions do not see unfinished changes.</li>
+<li><strong>Durability:</strong> after <code>COMMIT</code>, data survives a crash. PostgreSQL writes each change to a log on disk first, the <strong>WAL</strong> (Write-Ahead Log).</li>
+<li>Example: take money from account A and add it to account B. If the second step fails, the first is undone.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">3</span><span>What is the difference between a primary key, a foreign key and a unique constraint?</span></summary>
+<p><strong>A primary key identifies a row, a foreign key links it to a row in another table, and a unique constraint stops duplicate values.</strong></p>
+<ul>
+<li><strong>Primary key:</strong> unique and never <code>NULL</code>; one per table.</li>
+<li><strong>Unique constraint:</strong> several are allowed per table, and the column may contain <code>NULL</code>.</li>
+<li><strong>Foreign key:</strong> the value must exist in the other table. <code>ON DELETE</code> decides what happens when that row is deleted: <code>RESTRICT</code>, <code>CASCADE</code> or <code>SET NULL</code>.</li>
+<li>Primary key and unique get an index automatically; a foreign key does not.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">4</span><span>What is an index, how does it work, and what does it cost?</span></summary>
+<p><strong>An index is a sorted copy of a column that points to the rows; it makes reads faster and writes slower.</strong></p>
+<ul>
+<li>The default is a <strong>B-tree</strong>: a sorted tree where a value is found in a few steps, even among millions of rows.</li>
+<li>Good columns: often used in <code>WHERE</code>, <code>JOIN</code> or <code>ORDER BY</code>, with many different values.</li>
+<li><strong>Composite index:</strong> covers several columns. The order matters: <code>(project_id, created_at)</code> works best when the query filters on <code>project_id</code>.</li>
+<li><strong>Partial index:</strong> covers only some rows, for example <code>WHERE status = 'pending'</code>.</li>
+<li><strong>Cost:</strong> disk space, and extra work on inserts and most updates.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">5</span><span>What is the difference between INNER JOIN and LEFT JOIN?</span></summary>
+<p><strong><code>INNER JOIN</code> returns only rows with a match in both tables; <code>LEFT JOIN</code> returns every row of the left table, matched or not.</strong></p>
+<ul>
+<li>In a <code>LEFT JOIN</code>, columns without a match are <code>NULL</code>.</li>
+<li>Example: "all users and their profile, even if they have none" needs a <code>LEFT JOIN</code>.</li>
+<li>Find rows without a match: <code>LEFT JOIN files f ON … WHERE f.id IS NULL</code>.</li>
+<li>Common mistake: a condition on the right table in <code>WHERE</code>, such as <code>f.name = 'a'</code>, removes the unmatched rows again. Put it in <code>ON</code>.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">6</span><span>What are isolation levels, and which one is the default in PostgreSQL?</span></summary>
+<p><strong>The isolation level decides how much a transaction can notice of others that run at the same time; the default is Read Committed.</strong></p>
+<ul>
+<li><strong>Read Committed:</strong> each statement sees the data committed before that statement began. The same query run twice can give two results.</li>
+<li><strong>Repeatable Read:</strong> the whole transaction sees one fixed snapshot of the data.</li>
+<li><strong>Serializable:</strong> the result is the same as if the transactions ran one after another.</li>
+<li>With the last two, PostgreSQL can stop a transaction with a "could not serialize access" error, so the application must retry.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">7</span><span>What is MVCC, and why does PostgreSQL need VACUUM?</span></summary>
+<p><strong>With MVCC (Multi-Version Concurrency Control), an update writes a new version of the row and keeps the old one for a while; VACUUM removes old versions later.</strong></p>
+<ul>
+<li>Benefit: <strong>reading does not block writing, and writing does not block reading</strong>.</li>
+<li>Old versions that nobody can see any more are <strong>dead rows</strong>. Too many of them make the table larger and slower (<strong>bloat</strong>).</li>
+<li><strong>Autovacuum</strong> cleans them in the background, so that new rows can reuse the space.</li>
+<li>A transaction that stays open for hours stops this cleaning, because it might still need the old versions.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">8</span><span>What is normalization, and when is it right to break it?</span></summary>
+<p><strong>Normalization stores each fact in one place only; it is broken on purpose when reading from many tables becomes too slow.</strong></p>
+<ul>
+<li><strong>1NF:</strong> one value per column, not a list such as <code>"fr, de, es"</code>.</li>
+<li><strong>2NF:</strong> every column depends on the whole primary key, not on a part of it.</li>
+<li><strong>3NF:</strong> no column depends on another non-key column. Store <code>user_id</code> in a project, not the user's email too.</li>
+<li><strong>Denormalization:</strong> store a copy, such as <code>files_done</code> in the project, to avoid counting each time. The copy must be updated together with the original.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">9</span><span>What is the N+1 query problem, and how is it fixed in SQLAlchemy?</span></summary>
+<p><strong>The code loads a list with one query, then runs one more query for each item; the fix is to load the related rows together.</strong></p>
+<ul>
+<li>Cause: <strong>lazy loading</strong>. <code>project.files</code> runs a query when it is first used, and in a loop that means once per project.</li>
+<li><code>selectinload(Project.files)</code>: one extra query for all items. Good for lists.</li>
+<li><code>joinedload(File.project)</code>: one query with a join. Good when there is one related row.</li>
+<li>How to notice it: set <code>create_engine(…, echo=True)</code> in development and count the queries.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">10</span><span>What is a connection pool, and how is its size chosen?</span></summary>
+<p><strong>A pool keeps connections open for reuse; the total of all pools must stay below the database limit <code>max_connections</code>.</strong></p>
+<ul>
+<li>A new connection needs a network connection, a login and a new process on the server, so opening one per request is slow.</li>
+<li>SQLAlchemy keeps 5 and adds up to 10 more, <strong>per process</strong>.</li>
+<li>Formula: <code>processes × (pool_size + max_overflow)</code>. With 4 processes: 4 × 15 = 60.</li>
+<li>A larger pool does not make slow queries faster. It only lets more of them run at the same time.</li>
+</ul>
+</details>
+
+<h2 id="5-practice-situations">5 practice situations</h2>
+<details>
+<summary><span class="n">11</span><span>An endpoint that lists events has become slow. How do you find the cause?</span></summary>
+<p><strong>Find the slow query first, then run it with <code>EXPLAIN ANALYZE</code> to see how PostgreSQL executes it.</strong></p>
+<ul>
+<li>Find it with the SQL log or the <code>pg_stat_statements</code> extension. Also check for many small queries (N+1).</li>
+<li>In the plan, look for a <code>Seq Scan</code> on a large table and a high "Rows Removed by Filter".</li>
+<li>Add an index that matches the <code>WHERE</code> and <code>ORDER BY</code>, then measure again.</li>
+<li>Also check: is a <code>LIMIT</code> missing, are too many columns loaded, is the query waiting for a lock?</li>
+<li><code>EXPLAIN ANALYZE</code> really runs the query. For an <code>UPDATE</code> or <code>DELETE</code>, put it inside <code>BEGIN; … ROLLBACK;</code>.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">12</span><span>The column has an index, but PostgreSQL still reads the whole table. Why?</span></summary>
+<p><strong>Either the query is written in a way the index cannot serve, or reading the whole table is cheaper.</strong></p>
+<ul>
+<li><strong>Function on the column:</strong> <code>WHERE lower(email) = 'a@b.com'</code> needs an index on <code>lower(email)</code>.</li>
+<li><strong>Search in the middle of the text:</strong> <code>ILIKE '%word%'</code> needs a <code>pg_trgm</code> index.</li>
+<li><strong>Wrong column order:</strong> filtering only on the second column of a composite index.</li>
+<li><strong>Too many matches:</strong> if most rows match, or the table is small, a full scan is faster.</li>
+<li><strong>Old statistics:</strong> run <code>ANALYZE</code> on the table after a large import.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">13</span><span>Two workers finish at the same time and both add 1 to a counter, but it grows by only 1. What is the fix?</span></summary>
+<p><strong>This is a lost update; let the database do the addition, or lock the row before reading it.</strong></p>
+<ul>
+<li>Cause: both read 4, both calculate 5, both write 5.</li>
+<li><strong>Simple counter:</strong> <code>UPDATE projects SET files_done = files_done + 1 WHERE id = 7</code>. The second update waits for the first and uses its result.</li>
+<li><strong>With more logic:</strong> <code>SELECT … FOR UPDATE</code>, then change and commit (<strong>pessimistic lock</strong>).</li>
+<li><strong>If conflicts are rare:</strong> add a <code>version</code> column and update only <code>WHERE version = 3</code>. If no row changed, read again and retry (<strong>optimistic lock</strong>).</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">14</span><span>The logs show "FATAL: sorry, too many clients already". What happened?</span></summary>
+<p><strong>All allowed connections are in use, so PostgreSQL refuses new ones; reduce the number of connections before raising the limit.</strong></p>
+<ul>
+<li>See who holds them: <code>SELECT state, count(*) FROM pg_stat_activity GROUP BY state;</code></li>
+<li>Many <code>idle in transaction</code>: the code does not commit, roll back or close its sessions.</li>
+<li>Many <code>idle</code>: the pools are too large for the number of processes and servers.</li>
+<li>Fix the leak, make the pools smaller, or put <strong>PgBouncer</strong> in front so that many clients share few connections.</li>
+<li>Raising <code>max_connections</code> alone uses more memory and does not remove the cause.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">15</span><span>How do you rename a column in a live system without downtime?</span></summary>
+<p><strong>Do not rename it in one step; add the new column, move the data, and delete the old column in a later release.</strong></p>
+<ul>
+<li>Reason: during a release, old and new code run at the same time. After a direct rename, the old code fails.</li>
+<li><strong>Release 1:</strong> add the new column. The code writes to both columns and still reads the old one.</li>
+<li>Copy the old data in small batches, so rows are not locked for long.</li>
+<li><strong>Release 2:</strong> the code reads the new column, but still writes to both.</li>
+<li><strong>Release 3:</strong> the code stops using the old column. When no old code is running, delete it.</li>
+<li>This is called <strong>expand and contract</strong>.</li>
+</ul>
+</details>
+<nav class="pager" aria-label="Previous and next topic"><a class="prev" href="docker-questions.html">← Docker</a><a class="next" href="http-and-rest-questions.html">HTTP and REST →</a></nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="celery-crash-title celery-crash-desc">
+  <title id="celery-crash-title">A worker crashes</title>
+  <desc id="celery-crash-desc">Worker A takes the message and crashes before it acknowledges. After the visibility timeout the message returns to the queue and worker B runs it.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="celery-crash-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="400"/>
+  <rect class="box key" x="20" y="45" width="170" height="80"/>
+  <text class="name" x="105" y="81">Worker A</text>
+  <text class="sub" x="105" y="100">crashes at half</text>
+  <rect class="box" x="20" y="220" width="170" height="80"/>
+  <text class="name" x="105" y="256">Worker B</text>
+  <text class="sub" x="105" y="275">finishes the task</text>
+  <rect class="box" x="500" y="110" width="240" height="125"/>
+  <text class="name" x="620" y="150.5">Redis</text>
+  <text class="sub" x="620" y="169.5">message is kept</text>
+  <text class="sub" x="620" y="186.5">until a worker says</text>
+  <text class="sub" x="620" y="203.5">&quot;finished&quot; (ack)</text>
+  <polyline class="line" points="500,130 345,130 345,68 190,68" marker-end="url(#celery-crash-arrow)"/>
+  <text class="label mid" x="268" y="60">1. take message</text>
+  <polyline class="line dashed" points="190,105 300,105 300,170 500,170" marker-end="url(#celery-crash-arrow)"/>
+  <text class="label" x="310" y="162">2. crash: no ack arrives</text>
+  <polyline class="line" points="500,205 345,205 345,245 190,245" marker-end="url(#celery-crash-arrow)"/>
+  <text class="label mid" x="268" y="237">3. same message</text>
+  <polyline class="line" points="190,282 620,282 620,235" marker-end="url(#celery-crash-arrow)"/>
+  <text class="label mid" x="400" y="274">4. ack: Redis deletes the message</text>
+  <text class="label mid" x="380" y="340">Between 2 and 3, Redis waits for the visibility timeout.</text>
+  <text class="caption" x="380" y="382">Fig. 4.  With late acknowledgement, a crashed task is run again.</text>
+</svg>

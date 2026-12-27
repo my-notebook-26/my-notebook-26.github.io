@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 270" width="560" height="270" role="img" aria-labelledby="fastapi-request-flow-async-title fastapi-request-flow-async-desc">
+  <title id="fastapi-request-flow-async-title">Blocking call in async def and in def</title>
+  <desc id="fastapi-request-flow-async-desc">With async def, request A blocks the event loop and B and C wait. With def, each request has its own thread and all run at the same time.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="fastapi-request-flow-async-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="560" height="270"/>
+  <text class="label" x="15" y="24">async def: B and C must wait</text>
+  <rect class="box" x="100" y="34" width="145" height="32"/>
+  <text class="name" x="172.5" y="55">A</text>
+  <rect class="box" x="245" y="34" width="145" height="32"/>
+  <text class="name" x="317.5" y="55">B</text>
+  <rect class="box" x="390" y="34" width="145" height="32"/>
+  <text class="name" x="462.5" y="55">C</text>
+  <text class="label" x="15" y="55">event loop</text>
+  <text class="label end" x="535" y="84">done after 1.5 s</text>
+  <text class="label" x="15" y="114">def: all at the same time</text>
+  <rect class="box" x="100" y="124" width="145" height="32"/>
+  <text class="name" x="172.5" y="145">A</text>
+  <text class="label" x="15" y="145">thread 1</text>
+  <rect class="box" x="100" y="158" width="145" height="32"/>
+  <text class="name" x="172.5" y="179">B</text>
+  <text class="label" x="15" y="179">thread 2</text>
+  <rect class="box" x="100" y="192" width="145" height="32"/>
+  <text class="name" x="172.5" y="213">C</text>
+  <text class="label" x="15" y="213">thread 3</text>
+  <text class="label" x="258" y="179">done after 0.5 s</text>
+  <text class="caption" x="280" y="252">Fig. 4.  Three requests, each blocking for 0.5 s.</text>
+</svg>

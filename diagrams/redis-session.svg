@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370" width="760" height="370" role="img" aria-labelledby="redis-session-title redis-session-desc">
+  <title id="redis-session-title">Login session</title>
+  <desc id="redis-session-desc">At login FastAPI stores a random session ID in Redis with a TTL and sends it as a cookie. Later requests send the cookie and FastAPI looks up the user.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="redis-session-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="370"/>
+  <rect class="box" x="20" y="50" width="130" height="250"/>
+  <text class="name" x="85" y="162">Browser</text>
+  <text class="sub" x="85" y="181">keeps the ID</text>
+  <text class="sub" x="85" y="198">in a cookie</text>
+  <rect class="box" x="320" y="50" width="130" height="250"/>
+  <text class="name" x="385" y="162">FastAPI</text>
+  <text class="sub" x="385" y="181">checks who</text>
+  <text class="sub" x="385" y="198">is asking</text>
+  <rect class="box key" x="600" y="50" width="140" height="250"/>
+  <text class="name" x="670" y="153">Redis</text>
+  <text class="sub" x="670" y="172">session ID → user</text>
+  <text class="sub" x="670" y="189">deleted after</text>
+  <text class="sub" x="670" y="206">30 min unused</text>
+  <text class="label mid" x="235" y="68">Login</text>
+  <text class="label mid" x="235" y="196">Every later request</text>
+  <polyline class="line" points="150,100 320,100" marker-end="url(#redis-session-arrow)"/>
+  <text class="label mid" x="235" y="92">1. name + password</text>
+  <polyline class="line" points="450,122 600,122" marker-end="url(#redis-session-arrow)"/>
+  <text class="label mid" x="525" y="114">2. save ID → user 42</text>
+  <polyline class="line" points="320,150 150,150" marker-end="url(#redis-session-arrow)"/>
+  <text class="label mid" x="235" y="142">3. cookie with the ID</text>
+  <polyline class="line" points="150,228 320,228" marker-end="url(#redis-session-arrow)"/>
+  <text class="label mid" x="235" y="220">4. request + cookie</text>
+  <polyline class="line" points="450,235 600,235" marker-end="url(#redis-session-arrow)"/>
+  <text class="label mid" x="525" y="227">5. whose ID is this?</text>
+  <polyline class="line" points="600,265 450,265" marker-end="url(#redis-session-arrow)"/>
+  <text class="label mid" x="525" y="257">6. user 42</text>
+  <polyline class="line" points="320,283 150,283" marker-end="url(#redis-session-arrow)"/>
+  <text class="label mid" x="235" y="275">7. response</text>
+  <text class="caption" x="380" y="352">Fig. 5.  Session: the browser keeps only a random ID, and Redis knows whose it is.</text>
+</svg>

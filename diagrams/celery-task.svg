@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="celery-task-title celery-task-desc">
+  <title id="celery-task-title">Life of one task</title>
+  <desc id="celery-task-desc">The API saves a pending row, sends the task and answers 202. The worker runs the task and saves the result. The client asks for the status until it is done.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="celery-task-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="400"/>
+  <rect class="box" x="20" y="50" width="120" height="250"/>
+  <text class="name" x="80" y="162">Client</text>
+  <text class="sub" x="80" y="181">asks, then</text>
+  <text class="sub" x="80" y="198">checks again</text>
+  <rect class="box" x="290" y="50" width="130" height="250"/>
+  <text class="name" x="355" y="162">FastAPI</text>
+  <text class="sub" x="355" y="181">never does the</text>
+  <text class="sub" x="355" y="198">slow work</text>
+  <rect class="box" x="590" y="50" width="150" height="90"/>
+  <text class="name" x="665" y="82">Redis</text>
+  <text class="sub" x="665" y="101">queue of</text>
+  <text class="sub" x="665" y="118">task messages</text>
+  <rect class="box key" x="590" y="210" width="150" height="90"/>
+  <text class="name" x="665" y="242">Worker</text>
+  <text class="sub" x="665" y="261">does the</text>
+  <text class="sub" x="665" y="278">slow work</text>
+  <polyline class="line" points="140,80 290,80" marker-end="url(#celery-task-arrow)"/>
+  <text class="label mid" x="215" y="72">1. translate 12</text>
+  <polyline class="line" points="420,80 590,80" marker-end="url(#celery-task-arrow)"/>
+  <text class="label mid" x="505" y="72">2. delay(12)</text>
+  <polyline class="line" points="290,130 140,130" marker-end="url(#celery-task-arrow)"/>
+  <text class="label mid" x="215" y="122">3. 202 Accepted</text>
+  <polyline class="line" points="665,140 665,210" marker-end="url(#celery-task-arrow)"/>
+  <text class="label end" x="655" y="180">4. take message</text>
+  <polyline class="line" points="590,255 420,255" marker-end="url(#celery-task-arrow)"/>
+  <text class="label mid" x="505" y="247">5. status: done</text>
+  <text class="label mid" x="505" y="274">(through PostgreSQL)</text>
+  <polyline class="line" points="140,225 290,225" marker-end="url(#celery-task-arrow)"/>
+  <text class="label mid" x="215" y="217">6. finished?</text>
+  <polyline class="line" points="290,275 140,275" marker-end="url(#celery-task-arrow)"/>
+  <text class="label mid" x="215" y="267">7. yes, result</text>
+  <text class="caption" x="380" y="382">Fig. 2.  One task from the request to the result.</text>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img" aria-labelledby="celery-beat-title celery-beat-desc">
+  <title id="celery-beat-title">Celery beat</title>
+  <desc id="celery-beat-desc">Celery beat is a clock process. At 02:00 it sends a task message to Redis, and a normal worker runs the task.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="celery-beat-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="300"/>
+  <rect class="box key" x="20" y="90" width="170" height="85"/>
+  <text class="name" x="105" y="119.5">Celery beat</text>
+  <text class="sub" x="105" y="138.5">the clock</text>
+  <text class="sub" x="105" y="155.5">exactly one</text>
+  <rect class="box" x="300" y="90" width="160" height="85"/>
+  <text class="name" x="380" y="128.5">Redis</text>
+  <text class="sub" x="380" y="147.5">queue</text>
+  <rect class="box" x="570" y="90" width="170" height="85"/>
+  <text class="name" x="655" y="128.5">Worker</text>
+  <text class="sub" x="655" y="147.5">deletes old files</text>
+  <polyline class="line" points="190,132 300,132" marker-end="url(#celery-beat-arrow)"/>
+  <text class="label mid" x="245" y="124">1. at 02:00</text>
+  <polyline class="line" points="460,132 570,132" marker-end="url(#celery-beat-arrow)"/>
+  <text class="label mid" x="515" y="124">2. takes task</text>
+  <text class="caption" x="380" y="282">Fig. 6.  Beat only sends the task. A worker runs it.</text>
+</svg>

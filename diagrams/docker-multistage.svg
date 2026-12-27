@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 370" width="760" height="370" role="img" aria-labelledby="docker-multistage-title docker-multistage-desc">
+  <title id="docker-multistage-title">Two-stage build</title>
+  <desc id="docker-multistage-desc">Stage 1 has compilers and builds the packages. Stage 2 starts clean and copies only the finished packages, so compilers are not in the final image.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="docker-multistage-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="370"/>
+  <rect class="box" x="20" y="45" width="290" height="215"/>
+  <text class="name" x="165" y="130.5">Stage 1: builder</text>
+  <text class="sub" x="165" y="149.5">compilers, header files</text>
+  <text class="sub" x="165" y="166.5">pip install</text>
+  <text class="sub" x="165" y="183.5">→ packages in /opt/venv</text>
+  <rect class="box key" x="450" y="45" width="290" height="215"/>
+  <text class="name" x="595" y="130.5">Stage 2: runtime</text>
+  <text class="sub" x="595" y="149.5">clean Python image</text>
+  <text class="sub" x="595" y="166.5">/opt/venv + app code</text>
+  <text class="sub" x="595" y="183.5">no compilers</text>
+  <polyline class="line" points="310,152 450,152" marker-end="url(#docker-multistage-arrow)"/>
+  <text class="label mid" x="380" y="144">COPY --from</text>
+  <text class="label mid" x="380" y="171">only /opt/venv</text>
+  <text class="label mid" x="165" y="288">not in the final image</text>
+  <text class="label mid" x="595" y="288">this is the final image</text>
+  <text class="caption" x="380" y="352">Fig. 3.  Two-stage build: the compilers stay behind.</text>
+</svg>

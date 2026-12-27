@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="postgresql-row-lock-title postgresql-row-lock-desc">
+  <title id="postgresql-row-lock-title">Row lock</title>
+  <desc id="postgresql-row-lock-desc">Worker A locks the row and reads 4. Worker B asks for the same row and waits. A writes 5 and commits, which releases the lock. B then reads 5 and writes 6.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="postgresql-row-lock-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="400"/>
+  <rect class="box" x="20" y="45" width="130" height="270"/>
+  <text class="name" x="85" y="185">Worker A</text>
+  <rect class="box key" x="315" y="45" width="130" height="270"/>
+  <text class="name" x="380" y="167">PostgreSQL</text>
+  <text class="sub" x="380" y="186">one row:</text>
+  <text class="sub" x="380" y="203">files_done</text>
+  <rect class="box" x="610" y="45" width="130" height="270"/>
+  <text class="name" x="675" y="185">Worker B</text>
+  <polyline class="line" points="150,80 315,80" marker-end="url(#postgresql-row-lock-arrow)"/>
+  <text class="label mid" x="232" y="72">1. FOR UPDATE</text>
+  <polyline class="line" points="315,115 150,115" marker-end="url(#postgresql-row-lock-arrow)"/>
+  <text class="label mid" x="232" y="107">2. value 4</text>
+  <polyline class="line" points="610,140 445,140" marker-end="url(#postgresql-row-lock-arrow)"/>
+  <text class="label mid" x="527" y="132">3. FOR UPDATE</text>
+  <text class="label mid" x="527" y="175">B waits</text>
+  <polyline class="line" points="150,205 315,205" marker-end="url(#postgresql-row-lock-arrow)"/>
+  <text class="label mid" x="232" y="197">4. write 5, COMMIT</text>
+  <polyline class="line" points="445,235 610,235" marker-end="url(#postgresql-row-lock-arrow)"/>
+  <text class="label mid" x="527" y="227">5. value 5</text>
+  <polyline class="line" points="610,285 445,285" marker-end="url(#postgresql-row-lock-arrow)"/>
+  <text class="label mid" x="527" y="277">6. write 6, COMMIT</text>
+  <text class="caption" x="380" y="382">Fig. 6.  Worker B waits, then continues from the new value.</text>
+</svg>

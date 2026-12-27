@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-labelledby="docker-layers-title docker-layers-desc">
+  <title id="docker-layers-title">Image layers and the build cache</title>
+  <desc id="docker-layers-desc">Each Dockerfile step makes a layer. When only the code changes, the layers above the code copy are reused and only the last step runs again.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="docker-layers-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="420"/>
+  <rect class="box" x="150" y="70" width="340" height="56"/>
+  <text class="name" x="320" y="94">FROM python:3.11-slim</text>
+  <text class="sub" x="320" y="113">Linux + Python</text>
+  <text class="label" x="515" y="103">← reused</text>
+  <rect class="box" x="150" y="136" width="340" height="56"/>
+  <text class="name" x="320" y="160">COPY requirements.txt</text>
+  <text class="sub" x="320" y="179">list of packages</text>
+  <text class="label" x="515" y="169">← reused</text>
+  <rect class="box" x="150" y="202" width="340" height="56"/>
+  <text class="name" x="320" y="226">RUN pip install</text>
+  <text class="sub" x="320" y="245">the packages (slow step)</text>
+  <text class="label" x="515" y="235">← reused</text>
+  <rect class="box key" x="150" y="268" width="340" height="56"/>
+  <text class="name" x="320" y="292">COPY . .</text>
+  <text class="sub" x="320" y="311">the app code</text>
+  <text class="label" x="515" y="301">← built again</text>
+  <text class="label mid" x="320" y="50">Dockerfile step → layer</text>
+  <polyline class="line" points="95,70 95,324" marker-end="url(#docker-layers-arrow)"/>
+  <text class="label end" x="80" y="190">build</text>
+  <text class="label end" x="80" y="208">order</text>
+  <text class="label mid" x="320" y="360">A change builds that layer and every layer after it again.</text>
+  <text class="caption" x="380" y="402">Fig. 2.  Only the code changed, so only the last layer is built again.</text>
+</svg>

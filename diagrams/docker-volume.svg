@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="docker-volume-title docker-volume-desc">
+  <title id="docker-volume-title">Volume</title>
+  <desc id="docker-volume-desc">The first container writes to a volume and is deleted. A new container uses the same volume and finds the data.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="docker-volume-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="360"/>
+  <rect class="box" x="20" y="50" width="200" height="80"/>
+  <text class="name" x="120" y="77">Container 1 (old)</text>
+  <text class="sub" x="120" y="96">writes to /data</text>
+  <text class="sub" x="120" y="113">then deleted</text>
+  <rect class="box" x="540" y="50" width="200" height="80"/>
+  <text class="name" x="640" y="77">Container 2 (new)</text>
+  <text class="sub" x="640" y="96">reads /data</text>
+  <text class="sub" x="640" y="113">the data is there</text>
+  <rect class="box key" x="270" y="205" width="220" height="75"/>
+  <text class="name" x="380" y="238.5">Volume: redis-data</text>
+  <text class="sub" x="380" y="257.5">outside both containers</text>
+  <polyline class="line dashed" points="120,130 120,242 270,242" marker-end="url(#docker-volume-arrow)"/>
+  <text class="label mid" x="195" y="234">1. write</text>
+  <polyline class="line" points="490,242 640,242 640,130" marker-end="url(#docker-volume-arrow)"/>
+  <text class="label mid" x="565" y="234">2. read</text>
+  <text class="caption" x="380" y="342">Fig. 4.  The container is deleted, but the volume keeps the data.</text>
+</svg>

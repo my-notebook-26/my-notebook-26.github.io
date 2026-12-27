@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authentication and authorization questions</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="notes">
+<nav><a href="index.html">All topics</a><a href="authentication-and-authorization.html">Notes</a><a href="authentication-and-authorization-questions.html" aria-current=page>Questions</a><span>7 of 7</span></nav>
+<main>
+<h1 id="authentication-and-authorization-interview-questions"><span class="n">7</span><span>Authentication and authorization interview <em>questions</em></span></h1>
+<p>To learn the topic first, read <a href="authentication-and-authorization.html">Authentication and authorization</a>.</p>
+<h2 id="10-most-asked-questions">10 most asked questions</h2>
+<details>
+<summary><span class="n">1</span><span>What is the difference between authentication and authorization?</span></summary>
+<p><strong>Authentication establishes the identity of the caller; authorization decides whether this identity may perform this action on this resource.</strong></p>
+<ul>
+<li>Authentication comes first and fails with <code>401</code>. Authorization follows and fails with <code>403</code>.</li>
+<li>Authorization has two levels: <strong>function level</strong> (may this role delete invoices?) and <strong>object level</strong> (may this user delete invoice 7?).</li>
+<li><strong>Follow-up, where to check:</strong> authentication and permissions in a dependency or middleware, object access in the service or the query, where the owner is known.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">2</span><span>What is the difference between session-based and token-based authentication?</span></summary>
+<p><strong>A session is stateful: the server stores the login and the client holds only a random ID. A JWT is stateless: the client holds the signed login data and the server only verifies the signature.</strong></p>
+<ul>
+<li><strong>Session:</strong> immediate revocation and small cookies, but every request needs a lookup, so all instances need a shared store such as Redis.</li>
+<li><strong>JWT:</strong> no shared store and easy to verify in several services, but hard to revoke, and the claims can be out of date.</li>
+<li><strong>Which one:</strong> sessions for a normal web app; short-lived JWTs for distributed services and mobile clients.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">3</span><span>What are the parts of a JWT, and is the payload encrypted?</span></summary>
+<p><strong>Header, payload and signature, each Base64URL-encoded; the payload is only encoded, not encrypted, so anyone who holds the token can read it.</strong></p>
+<ul>
+<li><strong>Header:</strong> the algorithm and the key ID (<code>kid</code>). <strong>Payload:</strong> claims such as <code>sub</code>, <code>iss</code>, <code>aud</code>, <code>exp</code>. <strong>Signature:</strong> protects both against changes.</li>
+<li>The signature gives <strong>integrity and authenticity, not confidentiality</strong>. So no passwords or personal data in the payload.</li>
+<li><strong>Follow-up, HS256 or RS256:</strong> HS256 has one shared secret, so every service that verifies can also create tokens. RS256 signs with a private key and verifies with a public key.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">4</span><span>What must an API check in a JWT?</span></summary>
+<p><strong>The signature with a trusted key and a fixed list of algorithms, then issuer, audience and expiry; only after that may it trust the claims.</strong></p>
+<ul>
+<li><strong><code>algorithms=["RS256"]</code> must be set in the code.</strong> Otherwise <code>alg: none</code> or <strong>algorithm confusion</strong> is possible: the attacker signs with HS256 and uses the public key as the secret.</li>
+<li><strong><code>aud</code>:</strong> without this check, a token that was issued for another API is accepted.</li>
+<li>The public keys come from the issuer's <strong>JWKS endpoint</strong> and are cached. The <code>kid</code> in the header selects the key, which makes <strong>key rotation</strong> possible.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">5</span><span>How do you log a user out when you use JWTs?</span></summary>
+<p><strong>A self-contained JWT cannot be revoked by itself; it stays valid until <code>exp</code>, so the usual solution is a short-lived access token and a refresh token that is revoked on the server.</strong></p>
+<ul>
+<li>After logout, the refresh token no longer works, and the access token expires within minutes.</li>
+<li><strong>If it must happen at once:</strong> a <strong>denylist</strong> of token IDs (<code>jti</code>) in Redis, with a TTL equal to the remaining lifetime, or a <code>token_version</code> per user.</li>
+<li><strong>Trade-off:</strong> both need a lookup for each request. If immediate revocation is always required, a session is the simpler design.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">6</span><span>Why are there access tokens and refresh tokens, and what is refresh token rotation?</span></summary>
+<p><strong>The access token is sent with every request, so it is short-lived; the refresh token is sent only to the login server and gets new access tokens without a new login.</strong></p>
+<ul>
+<li><strong>Typical lifetimes:</strong> access token 5 to 15 minutes, refresh token days to weeks.</li>
+<li><strong>Rotation:</strong> each refresh returns a new refresh token and makes the old one invalid.</li>
+<li><strong>Reuse detection:</strong> if an old refresh token is used again, there are two holders, so the whole <strong>token family</strong> is revoked and the user must log in again.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">7</span><span>How do you store passwords securely?</span></summary>
+<p><strong>With a slow, salted password hash: Argon2id, or bcrypt in older systems. Never in plain text, never encrypted, and never with plain SHA-256.</strong></p>
+<ul>
+<li><strong>Salt:</strong> random for each user and stored inside the hash string. It makes <strong>rainbow tables</strong> useless and gives equal passwords different hashes.</li>
+<li><strong>Work factor:</strong> memory and time cost make each guess expensive, which slows down an <strong>offline brute-force attack</strong> after a data leak.</li>
+<li><strong>Follow-up, why not encryption:</strong> encryption can be reversed by whoever has the key. The server never needs the original password, it only compares hashes.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">8</span><span>What is the difference between OAuth 2.0 and OpenID Connect?</span></summary>
+<p><strong>OAuth 2.0 is a framework for delegated authorization: an app gets limited access to an API without the user's password. OpenID Connect adds an identity layer on top, so the app also learns who the user is.</strong></p>
+<ul>
+<li><strong>Access token:</strong> for the API (resource server), and says what is allowed. <strong>ID token:</strong> a JWT for the app (client), and says who logged in.</li>
+<li><strong>Common mistake:</strong> using an access token as proof of login, or sending an ID token to an API.</li>
+<li><strong>Example:</strong> "Sign in with Google" is OIDC. "This app may read your calendar" is OAuth 2.0.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">9</span><span>How does the authorization code flow with PKCE work?</span></summary>
+<p><strong>The user logs in at the authorization server, the app gets a short-lived code, and exchanges this code together with a secret verifier for the tokens.</strong></p>
+<ul>
+<li><strong>PKCE:</strong> the app creates a random <code>code_verifier</code> and sends its SHA-256 hash, the <code>code_challenge</code>, with the first redirect. A stolen code is useless without the verifier.</li>
+<li>It is needed because browser and mobile apps are <strong>public clients</strong>: they cannot keep a client secret.</li>
+<li><strong>Other flows:</strong> client credentials for service to service. The implicit flow is discouraged, and the password flow must not be used (RFC 9700).</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">10</span><span>What is the difference between RBAC and ABAC?</span></summary>
+<p><strong>RBAC grants permissions through roles; ABAC evaluates attributes of the user, the resource and the context against a policy.</strong></p>
+<ul>
+<li><strong>RBAC</strong> is easy to understand and to audit. Its problem is <strong>role explosion</strong>: more and more roles for special cases.</li>
+<li><strong>ABAC</strong> can express rules such as "only documents of the same department". It is more flexible, but harder to test and to explain.</li>
+<li><strong>In practice:</strong> RBAC for the action, plus an ownership or tenant check for the record. Both follow <strong>least privilege</strong> and <strong>deny by default</strong>.</li>
+</ul>
+</details>
+
+<h2 id="5-practice-situations">5 practice situations</h2>
+<details>
+<summary><span class="n">11</span><span>A user changes the ID in the URL and sees another customer's invoice. What is wrong, and how do you fix it?</span></summary>
+<p><strong>This is IDOR, also called BOLA (broken object level authorization), number 1 in the OWASP API Security Top 10: the API checks the login, but not whether this invoice belongs to this user.</strong></p>
+<ul>
+<li><strong>Fix:</strong> put the owner or tenant into the query: <code>WHERE id = :id AND owner_id = :user_id</code>. Return <code>404</code>, so the ID is not confirmed.</li>
+<li><strong>Everywhere:</strong> also in update, delete, export and list endpoints. Take the user ID from the token, never from the request body.</li>
+<li><strong>Prevent it:</strong> an automated test in which user B requests a record of user A. UUIDs make guessing harder, but do not replace the check.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">12</span><span>Where should a single-page application store its tokens?</span></summary>
+<p><strong>Not in <code>localStorage</code>, because any XSS can read it. The refresh token or session ID belongs in an <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code> cookie, and the access token only in memory.</strong></p>
+<ul>
+<li><strong>Trade-off:</strong> a cookie is sent automatically, so <strong>CSRF</strong> becomes possible. <code>SameSite</code> plus a CSRF token protects against it.</li>
+<li><code>HttpOnly</code> stops the theft of the token, but not XSS itself: the script can still send requests from the open page. So output escaping and a <strong>Content Security Policy</strong> are still needed.</li>
+<li><strong>Most secure option:</strong> a <strong>backend for frontend (BFF)</strong>. The server keeps the tokens, and the browser gets only a session cookie.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">13</span><span>Your login endpoint gets thousands of failed attempts. What do you do?</span></summary>
+<p><strong>This is brute force or credential stuffing (trying leaked passwords from other sites); limit the attempts at several levels and add a second factor.</strong></p>
+<ul>
+<li><strong>Rate limit</strong> per account and per IP address, with counters in Redis and <code>429</code>. Per IP alone is not enough, because attackers use many addresses.</li>
+<li><strong>MFA</strong> makes a correct password alone useless. Passwords can also be checked against lists of leaked ones.</li>
+<li><strong>No user enumeration:</strong> the same message, status and response time for an unknown email and a wrong password. A permanent account lock is risky, because attackers can lock out real users.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">14</span><span>An admin takes away a user's role, but the user can still delete projects for ten minutes. Why?</span></summary>
+<p><strong>The role is a claim inside the JWT, and the API trusts it until the token expires; this is a stale claim.</strong></p>
+<ul>
+<li><strong>Option 1:</strong> keep only the user ID in the token and read the role from the database or a short cache on each request.</li>
+<li><strong>Option 2:</strong> keep the role in the token, shorten its lifetime, and accept a defined delay.</li>
+<li><strong>Option 3:</strong> raise a <code>token_version</code> when the role changes and reject older tokens. The decision depends on how quickly a change must take effect.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">15</span><span>Service A must call service B without a user. How do you authenticate it?</span></summary>
+<p><strong>With a machine identity: the OAuth 2.0 client credentials flow, where service A gets a short-lived access token that is meant only for service B.</strong></p>
+<ul>
+<li>Service B checks signature, <code>iss</code>, <code>aud</code> and the <strong>scopes</strong>. An internal network alone is not proof of identity (<strong>zero trust</strong>).</li>
+<li><strong>Alternatives:</strong> an API key is simple but long-lived, so store only its hash, limit its permissions and rotate it. <strong>mTLS</strong> uses certificates on both sides.</li>
+<li>Secrets belong in a <strong>secret manager</strong>, not in the code. Each service gets its own credentials, so one can be revoked alone.</li>
+</ul>
+</details>
+<nav class="pager" aria-label="Previous and next topic"><a class="prev" href="fastapi-request-flow-questions.html">← FastAPI request flow</a></nav>
+</main>
+</body>
+</html>

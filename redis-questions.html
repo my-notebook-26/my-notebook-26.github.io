@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redis questions</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="notes">
+<nav><a href="index.html">All topics</a><a href="redis.html">Notes</a><a href="redis-questions.html" aria-current=page>Questions</a><span>1 of 7</span></nav>
+<main>
+<h1 id="redis-interview-questions"><span class="n">1</span><span>Redis interview <em>questions</em></span></h1>
+<p>To learn the topic first, read <a href="redis.html">Redis</a>.</p>
+<h2 id="10-most-asked-questions">10 most asked questions</h2>
+<details>
+<summary><span class="n">1</span><span>What is Redis, and why is it fast?</span></summary>
+<p><strong>Redis is an in-memory database (NoSQL, key-value); it is fast because the data is in RAM and the commands are simple.</strong></p>
+<ul>
+<li>Reading from RAM is much faster than reading from disk.</li>
+<li>Commands run <strong>one at a time on a single thread</strong>, so no time is lost waiting for locks between threads.</li>
+<li>One thread is usually enough, because memory or the network is normally the limit, not the CPU.</li>
+<li>Common uses: cache, rate limit, job queue, session, lock.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">2</span><span>How is Redis different from PostgreSQL and Memcached?</span></summary>
+<p><strong>PostgreSQL is for permanent data, Memcached is a simple cache, and Redis is a fast in-memory store with many data types.</strong></p>
+<ul>
+<li><strong>PostgreSQL:</strong> stores tables on disk and supports SQL, joins and full transactions. Use it as the source of truth.</li>
+<li><strong>Memcached:</strong> keeps simple values in RAM. It has no lists, hashes or sorted sets, and is mainly used as a cache.</li>
+<li><strong>Redis:</strong> keeps data in RAM, has many data types, and can also save data to disk and copy it to other servers.</li>
+<li>Redis usually works <strong>beside</strong> PostgreSQL, not instead of it.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">3</span><span>Which data types does Redis have, and when is each one used?</span></summary>
+<p><strong>The five main types are string, hash, list, set and sorted set; choose the one that matches how the data is read.</strong></p>
+<ul>
+<li><strong>String:</strong> one value. Used for a cache, counter, session or lock.</li>
+<li><strong>Hash:</strong> fields and values under one key. Used for a user profile.</li>
+<li><strong>List:</strong> values in the order they were added. Used for a job queue.</li>
+<li><strong>Set:</strong> unique values with no order. Used for unique visitors.</li>
+<li><strong>Sorted set:</strong> unique values ordered by a score. Used for a leaderboard.</li>
+<li>Others include streams, bitmaps and geospatial data.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">4</span><span>What is the difference between cache-aside and write-through?</span></summary>
+<p><strong>Cache-aside fills the cache when data is read; write-through updates the cache every time data is written.</strong></p>
+<ul>
+<li><strong>Cache-aside:</strong> read Redis first. On a miss, read the database and save a copy. After an update, delete the copy.</li>
+<li><strong>Write-through:</strong> every write goes to both the database and the cache, so the cache stays fresh.</li>
+<li>Cache-aside stores only data that someone asked for, but the first read is slow.</li>
+<li>Write-through makes writes slower and may store data that nobody reads.</li>
+<li>Cache-aside is the common choice with Redis.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">5</span><span>What is a TTL, and how does Redis delete expired keys?</span></summary>
+<p><strong>A TTL is the time a key has left to live; Redis deletes expired keys when they are accessed, and also in the background.</strong></p>
+<ul>
+<li>Set it with <code>SET key value EX 60</code> or <code>EXPIRE key 60</code>. Check it with <code>TTL key</code>.</li>
+<li><strong>On access:</strong> when a client asks for an expired key, Redis deletes it and returns nothing.</li>
+<li><strong>In the background:</strong> Redis regularly tests some keys that have a TTL and deletes the expired ones.</li>
+<li>A plain <code>SET</code> on an existing key removes its TTL, so set the TTL again.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">6</span><span>Does Redis lose its data after a restart? Explain RDB and AOF.</span></summary>
+<p><strong>Not if persistence is on; RDB saves a snapshot from time to time, and AOF logs every write.</strong></p>
+<ul>
+<li><strong>RDB:</strong> a compact copy of all data at one moment. It restarts fast, but writes made after the last snapshot can be lost.</li>
+<li><strong>AOF (Append Only File):</strong> a log of writes that Redis replays at start. With <code>appendfsync everysec</code>, about one second of writes can be lost.</li>
+<li>For a cache that can be rebuilt, RDB or no persistence is fine.</li>
+<li>For data that matters, the Redis docs advise using both.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">7</span><span>What happens when Redis runs out of memory?</span></summary>
+<p><strong>When the <code>maxmemory</code> limit is reached, the eviction policy decides whether Redis refuses writes or deletes keys.</strong></p>
+<ul>
+<li><code>noeviction</code> (default): new writes fail with an error, but reads still work.</li>
+<li><code>allkeys-lru</code>: deletes the least recently used keys. A good choice for a cache.</li>
+<li><code>volatile-lru</code>: does the same, but only for keys that have a TTL.</li>
+<li>For a job queue, use <code>noeviction</code>, or waiting jobs could be deleted.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">8</span><span>What is the difference between Pub/Sub and Streams?</span></summary>
+<p><strong>Pub/Sub sends a message only to clients connected right now; Streams store messages, so they can be read later.</strong></p>
+<ul>
+<li><strong>Pub/Sub:</strong> a publisher sends to a channel and all current subscribers get the message. If a subscriber is offline, it misses the message.</li>
+<li><strong>Streams:</strong> messages are saved in order. Several workers can share them through a <strong>consumer group</strong> and acknowledge each one.</li>
+<li>Use Pub/Sub for live updates where a lost message is acceptable.</li>
+<li>Use Streams when messages must not be missed.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">9</span><span>What is the difference between a pipeline, a transaction and a Lua script?</span></summary>
+<p><strong>A pipeline saves network trips, a transaction runs commands together, and a Lua script adds logic to that.</strong></p>
+<ul>
+<li><strong>Pipeline:</strong> sends many commands at once. Commands from other clients can still run in between.</li>
+<li><strong>Transaction (<code>MULTI</code> … <code>EXEC</code>):</strong> runs a group of commands with nothing in between.</li>
+<li><strong>Lua script (<code>EVAL</code>):</strong> also runs with nothing in between, and can make decisions, such as "delete only if the value matches".</li>
+<li>Redis transactions have <strong>no rollback</strong>: if one command fails while running, the others still run.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">10</span><span>How do you make Redis highly available, and how do you scale it?</span></summary>
+<p><strong>Use replicas with Sentinel to survive a failure, and Redis Cluster to split data across servers.</strong></p>
+<ul>
+<li><strong>Replication:</strong> replicas keep a copy of the primary server's data and can also serve reads.</li>
+<li><strong>Sentinel:</strong> watches the primary. If it fails, Sentinel makes a replica the new primary (<strong>failover</strong>).</li>
+<li><strong>Cluster:</strong> splits keys into 16,384 <strong>hash slots</strong> across several primaries, for more memory and more traffic.</li>
+<li>Replication is <strong>asynchronous</strong>: the primary does not wait for replicas, so the last writes can be lost in a failover.</li>
+</ul>
+</details>
+
+<h2 id="5-practice-situations">5 practice situations</h2>
+<details>
+<summary><span class="n">11</span><span>What happens on the first and second request with cache-aside?</span></summary>
+<p><strong>The first request is a miss and fills the cache; the second is a hit and skips the database.</strong></p>
+<ul>
+<li><strong>First:</strong> <code>GET</code> returns nothing → read PostgreSQL → <code>SET … EX 300</code> → respond.</li>
+<li><strong>Second:</strong> <code>GET</code> returns the copy → respond.</li>
+<li>After 300 seconds the key expires, and the next request is a miss again.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">12</span><span>A user renames a project but still sees the old name. Why, and what is the fix?</span></summary>
+<p><strong>The database changed but the cached copy did not, so delete the cache key after the database update.</strong></p>
+<ul>
+<li>Order: save to the database, then <code>DEL project:12</code>. The next read loads the new name.</li>
+<li>If the key is deleted first, another request can read the old row and cache it again before the update is saved.</li>
+<li>Keep a TTL too. If the delete fails, the old copy still disappears later.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">13</span><span>How would you limit each user to 20 requests a minute across several API servers?</span></summary>
+<p><strong>Keep one counter per user in Redis, because all servers share it; count with <code>INCR</code> and expire it after 60 seconds.</strong></p>
+<ul>
+<li>A counter in Python memory fails, because each process would have its own count.</li>
+<li><code>INCR</code> is atomic, so two requests cannot get the same number.</li>
+<li><code>EXPIRE … NX</code> sets the TTL only once, so later requests do not extend the window.</li>
+<li>Above 20, return HTTP <code>429 Too Many Requests</code>.</li>
+<li>Weak point: a user can send 20 requests at the end of one window and 20 at the start of the next. A sliding window avoids this.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">14</span><span>A worker crashes in the middle of a job. Is the job lost?</span></summary>
+<p><strong>Not with late acknowledgement; the job was never acknowledged, so it is delivered again after the visibility timeout.</strong></p>
+<ul>
+<li>With <code>task_acks_late=True</code>, Celery acknowledges a job only after it finishes.</li>
+<li>The job can therefore run twice, so the task must be <strong>idempotent</strong>: running it again must not change the result.</li>
+<li>Example: check "already translated?" before starting.</li>
+<li>The timeout must be longer than the longest task, or a slow job that is still running is also given to a second worker.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">15</span><span>Redis stops working. What happens to the application?</span></summary>
+<p><strong>It depends on the use; a cache can be rebuilt, but a queue can lose waiting jobs.</strong></p>
+<ul>
+<li><strong>Cache:</strong> read the database instead. It is slower, and the database gets more load.</li>
+<li><strong>Rate limit:</strong> choose to fail open (allow requests) or fail closed (refuse them).</li>
+<li><strong>Job queue:</strong> new jobs cannot be added. Waiting jobs survive a restart only if Redis saves its data to disk, for example with AOF (a log of every write).</li>
+<li><strong>Sessions:</strong> logins cannot be checked, so users may have to log in again.</li>
+</ul>
+</details>
+<nav class="pager" aria-label="Previous and next topic"><a class="next" href="celery-questions.html">Celery →</a></nav>
+</main>
+</body>
+</html>

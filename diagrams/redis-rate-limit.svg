@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="redis-rate-limit-title redis-rate-limit-desc">
+  <title id="redis-rate-limit-title">Fixed-window rate limit</title>
+  <desc id="redis-rate-limit-desc">Each request adds one to a counter in Redis. The counter expires after 60 seconds. Above 20 the request is refused with HTTP 429.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="redis-rate-limit-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="360"/>
+  <rect class="box" x="20" y="50" width="120" height="70"/>
+  <text class="name" x="80" y="81">Client</text>
+  <text class="sub" x="80" y="100">user 42</text>
+  <rect class="box" x="235" y="50" width="150" height="70"/>
+  <text class="name" x="310" y="81">FastAPI</text>
+  <text class="sub" x="310" y="100">checks the limit</text>
+  <rect class="box" x="545" y="40" width="195" height="90"/>
+  <text class="name" x="642.5" y="72">Redis</text>
+  <text class="sub" x="642.5" y="91">counter rate:42 = 7</text>
+  <text class="sub" x="642.5" y="108">deleted in 48 s</text>
+  <polyline class="line" points="140,85 235,85" marker-end="url(#redis-rate-limit-arrow)"/>
+  <text class="label mid" x="187" y="77">1. request</text>
+  <polyline class="line" points="385,72 545,72" marker-end="url(#redis-rate-limit-arrow)"/>
+  <text class="label mid" x="465" y="64">2. add 1</text>
+  <polyline class="line" points="545,102 385,102" marker-end="url(#redis-rate-limit-arrow)"/>
+  <text class="label mid" x="465" y="119">3. count is 7</text>
+  <polyline class="line" points="310,120 310,170" marker-end="url(#redis-rate-limit-arrow)"/>
+  <rect class="box" x="235" y="170" width="150" height="50"/>
+  <text class="name" x="310" y="200">4. count &gt; 20 ?</text>
+  <polyline class="line" points="235,195 130,195 130,245" marker-end="url(#redis-rate-limit-arrow)"/>
+  <text class="label mid" x="182" y="187">yes</text>
+  <polyline class="line" points="385,195 490,195 490,245" marker-end="url(#redis-rate-limit-arrow)"/>
+  <text class="label mid" x="437" y="187">no</text>
+  <rect class="box key" x="40" y="245" width="180" height="55"/>
+  <text class="name" x="130" y="268.5">Refuse</text>
+  <text class="sub" x="130" y="287.5">429 Too Many Requests</text>
+  <rect class="box" x="400" y="245" width="180" height="55"/>
+  <text class="name" x="490" y="268.5">Allow</text>
+  <text class="sub" x="490" y="287.5">run the endpoint</text>
+  <text class="caption" x="380" y="342">Fig. 3.  Rate limit: at most 20 requests per user in each 60-second window.</text>
+</svg>

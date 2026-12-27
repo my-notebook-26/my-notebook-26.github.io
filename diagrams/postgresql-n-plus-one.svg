@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="postgresql-n-plus-one-title postgresql-n-plus-one-desc">
+  <title id="postgresql-n-plus-one-title">The N+1 problem</title>
+  <desc id="postgresql-n-plus-one-desc">Loading files inside a loop runs one query for the list and one for each of the 20 projects, 21 in total. Loading them together runs 2 queries.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="postgresql-n-plus-one-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="360"/>
+  <text class="label" x="20" y="40">Files loaded in a loop: 21 queries</text>
+  <rect class="box" x="20" y="55" width="130" height="80"/>
+  <text class="name" x="85" y="91">FastAPI</text>
+  <text class="sub" x="85" y="110">20 projects</text>
+  <rect class="box" x="590" y="55" width="150" height="80"/>
+  <text class="name" x="665" y="100">PostgreSQL</text>
+  <polyline class="line" points="150,75 590,75" marker-end="url(#postgresql-n-plus-one-arrow)"/>
+  <text class="label mid" x="370" y="67">1 query: the 20 projects</text>
+  <polyline class="line" points="150,115 590,115" marker-end="url(#postgresql-n-plus-one-arrow)"/>
+  <text class="label mid" x="370" y="107">20 queries: files of project 1, of project 2, …</text>
+  <text class="label" x="20" y="190">Files loaded together (selectinload): 2 queries</text>
+  <rect class="box" x="20" y="205" width="130" height="80"/>
+  <text class="name" x="85" y="241">FastAPI</text>
+  <text class="sub" x="85" y="260">20 projects</text>
+  <rect class="box" x="590" y="205" width="150" height="80"/>
+  <text class="name" x="665" y="250">PostgreSQL</text>
+  <polyline class="line" points="150,225 590,225" marker-end="url(#postgresql-n-plus-one-arrow)"/>
+  <text class="label mid" x="370" y="217">1 query: the 20 projects</text>
+  <polyline class="line" points="150,265 590,265" marker-end="url(#postgresql-n-plus-one-arrow)"/>
+  <text class="label mid" x="370" y="257">1 query: files WHERE project_id IN (1, 2, …)</text>
+  <text class="caption" x="380" y="342">Fig. 3.  The same page: 21 queries or 2 queries.</text>
+</svg>

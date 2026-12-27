@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" role="img" aria-labelledby="http-and-rest-etag-title http-and-rest-etag-desc">
+  <title id="http-and-rest-etag-title">ETag</title>
+  <desc id="http-and-rest-etag-desc">The first response has a body and the ETag a1. The client sends If-None-Match a1 with the next request. Nothing changed, so the server answers 304 without a body.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="http-and-rest-etag-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="360"/>
+  <rect class="box key" x="20" y="45" width="140" height="225"/>
+  <text class="name" x="90" y="144.5">Client</text>
+  <text class="sub" x="90" y="163.5">keeps the body</text>
+  <text class="sub" x="90" y="180.5">and the ETag</text>
+  <rect class="box" x="600" y="45" width="140" height="225"/>
+  <text class="name" x="670" y="162.5">API</text>
+  <polyline class="line" points="160,80 600,80" marker-end="url(#http-and-rest-etag-arrow)"/>
+  <text class="label mid" x="380" y="72">1. GET /projects/7/report</text>
+  <polyline class="line" points="600,120 160,120" marker-end="url(#http-and-rest-etag-arrow)"/>
+  <text class="label mid" x="380" y="112">2. 200, ETag: &quot;a1&quot;, body</text>
+  <polyline class="line" points="160,195 600,195" marker-end="url(#http-and-rest-etag-arrow)"/>
+  <text class="label mid" x="380" y="187">3. GET, If-None-Match: &quot;a1&quot;</text>
+  <polyline class="line" points="600,240 160,240" marker-end="url(#http-and-rest-etag-arrow)"/>
+  <text class="label mid" x="380" y="232">4. not changed: 304, no body</text>
+  <text class="caption" x="380" y="342">Fig. 7.  The client keeps its copy and downloads the body only when it changed.</text>
+</svg>

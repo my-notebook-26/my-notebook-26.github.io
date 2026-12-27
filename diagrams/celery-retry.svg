@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" role="img" aria-labelledby="celery-retry-title celery-retry-desc">
+  <title id="celery-retry-title">Retry with backoff</title>
+  <desc id="celery-retry-desc">A task calls an outside API. On a temporary error it waits and tries again with a longer wait each time. After the last retry the task is marked failed.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="celery-retry-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="340"/>
+  <rect class="box" x="20" y="60" width="130" height="65"/>
+  <text class="name" x="85" y="88.5">Try 1</text>
+  <text class="sub" x="85" y="107.5">timeout</text>
+  <rect class="box" x="225" y="60" width="130" height="65"/>
+  <text class="name" x="290" y="88.5">Try 2</text>
+  <text class="sub" x="290" y="107.5">timeout</text>
+  <rect class="box" x="430" y="60" width="130" height="65"/>
+  <text class="name" x="495" y="88.5">Try 3</text>
+  <text class="sub" x="495" y="107.5">works</text>
+  <polyline class="line" points="150,92 225,92" marker-end="url(#celery-retry-arrow)"/>
+  <text class="label mid" x="187" y="84">wait 1 s</text>
+  <polyline class="line" points="355,92 430,92" marker-end="url(#celery-retry-arrow)"/>
+  <text class="label mid" x="392" y="84">wait 2 s</text>
+  <rect class="box key" x="625" y="60" width="115" height="65"/>
+  <text class="name" x="682.5" y="97.5">SUCCESS</text>
+  <polyline class="line" points="560,92 625,92" marker-end="url(#celery-retry-arrow)"/>
+  <rect class="box" x="225" y="195" width="335" height="65"/>
+  <text class="name" x="392.5" y="223.5">FAILURE</text>
+  <text class="sub" x="392.5" y="242.5">still failing after the last retry (max_retries)</text>
+  <polyline class="line dashed" points="495,125 495,195" marker-end="url(#celery-retry-arrow)"/>
+  <text class="label end" x="485" y="165">if the last try also fails</text>
+  <text class="caption" x="380" y="322">Fig. 5.  Retry: wait longer after each temporary error.</text>
+</svg>

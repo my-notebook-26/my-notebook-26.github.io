@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" role="img" aria-labelledby="http-and-rest-long-job-title http-and-rest-long-job-desc">
+  <title id="http-and-rest-long-job-title">Long job</title>
+  <desc id="http-and-rest-long-job-desc">The client starts a job and gets 202 with a job ID at once. The API puts the job in a queue and a worker does it. The client asks for the status, or the worker sends a webhook.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="http-and-rest-long-job-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="420"/>
+  <rect class="box" x="20" y="45" width="140" height="270"/>
+  <text class="name" x="90" y="185">Client</text>
+  <rect class="box" x="330" y="45" width="130" height="175"/>
+  <text class="name" x="395" y="137.5">API</text>
+  <rect class="box key" x="610" y="45" width="130" height="270"/>
+  <text class="name" x="675" y="167">Worker</text>
+  <text class="sub" x="675" y="186">does the</text>
+  <text class="sub" x="675" y="203">slow work</text>
+  <polyline class="line" points="160,80 330,80" marker-end="url(#http-and-rest-long-job-arrow)"/>
+  <text class="label mid" x="245" y="72">1. POST /translate</text>
+  <polyline class="line" points="330,115 160,115" marker-end="url(#http-and-rest-long-job-arrow)"/>
+  <text class="label mid" x="245" y="107">2. 202, job 9</text>
+  <polyline class="line" points="460,100 610,100" marker-end="url(#http-and-rest-long-job-arrow)"/>
+  <text class="label mid" x="535" y="92">3. queue</text>
+  <polyline class="line" points="160,165 330,165" marker-end="url(#http-and-rest-long-job-arrow)"/>
+  <text class="label mid" x="245" y="157">4. GET /jobs/9</text>
+  <polyline class="line" points="330,200 160,200" marker-end="url(#http-and-rest-long-job-arrow)"/>
+  <text class="label mid" x="245" y="192">5. 200, &quot;pending&quot;</text>
+  <polyline class="line dashed" points="610,285 160,285" marker-end="url(#http-and-rest-long-job-arrow)"/>
+  <text class="label mid" x="385" y="277">or: webhook, POST to the client’s URL when the job is done</text>
+  <text class="label mid" x="380" y="350">Steps 4 and 5 repeat until the status is &quot;done&quot;.</text>
+  <text class="caption" x="380" y="402">Fig. 6.  The API answers at once and the worker does the slow part.</text>
+</svg>

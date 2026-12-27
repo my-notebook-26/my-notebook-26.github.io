@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastAPI request flow</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="notes">
+<nav><a href="index.html">All topics</a><a href="fastapi-request-flow.html" aria-current=page>Notes</a><a href="fastapi-request-flow-questions.html">Questions</a><span>6 of 7</span></nav>
+<main>
+<h1 id="fastapi-request-flow"><span class="n">6</span><span>FastAPI request <em>flow</em></span></h1>
+<p class="jump"><a href="#1-middleware">1. Middleware</a> <a href="#2-router">2. Router</a> <a href="#3-dependencies">3. Dependencies</a> <a href="#4-validation">4. Validation</a> <a href="#5-route-service-repository">5. Route, service, repository</a> <a href="#6-def-or-async-def">6. def or async def</a> <a href="#7-errors">7. Errors</a> <a href="#8-work-after-the-response">8. Work after the response</a> <a href="#common-mistakes">Common mistakes</a></p>
+<p class="lead"><strong>The request flow is the fixed order of steps between a request arriving at the server and the response leaving it.</strong></p>
+<p><img alt="The steps of one request from top to bottom, with the error each step can send and its log line" src="diagrams/fastapi-request-flow-steps.svg" /></p>
+<ul>
+<li>If a step sends an error, the steps below it are skipped. The session is closed, and the error goes back out through the middleware.</li>
+<li><strong>Uvicorn</strong>, the server program, receives the HTTP request and hands it to step 1.</li>
+<li><strong>ASGI</strong> is the standard between Uvicorn and FastAPI. One thread can serve many requests that are waiting. With the older <strong>WSGI</strong> (classic Flask), each request keeps a thread busy until it is finished.</li>
+</ul>
+<p>The sections below follow these steps. Imports and the database setup are left out of the code.</p>
+<h2 id="1-middleware"><span class="n">1</span><span>Middleware</span></h2>
+<p class="lead"><strong>Middleware is code that runs around every request: once on the way in, and once on the way out.</strong></p>
+<p><img class="small" src="diagrams/fastapi-request-flow-middleware.svg" alt="Middleware layers: the last one added is the outermost"></p>
+<pre><code class="language-python">@app.middleware(&quot;http&quot;)
+async def add_request_id(request: Request, call_next):
+    request.state.request_id = str(uuid.uuid4())  <span class="c"># way in: kept for this request</span>
+    response = await call_next(request)  <span class="c"># steps 2 to 7 happen here</span>
+    response.headers[&quot;X-Request-ID&quot;] = request.state.request_id  <span class="c"># way out</span>
+    return response
+</code></pre>
+<p>Use it for things that <strong>every</strong> request needs, such as CORS, request IDs and timing. If only some routes need it, use a dependency.</p>
+<h2 id="2-router"><span class="n">2</span><span>Router</span></h2>
+<p class="lead"><strong>The router takes the first route that matches the method and the path, from top to bottom.</strong></p>
+<ul>
+<li>So <code>/projects/latest</code> must stand <strong>above</strong> <code>/projects/{project_id}</code>. Otherwise "latest" is read as an ID.</li>
+<li><strong><code>APIRouter</code></strong> groups the routes of one feature and gives them a common prefix and common dependencies.</li>
+</ul>
+<pre><code class="language-python">router = APIRouter(prefix=&quot;/projects&quot;, dependencies=[Depends(get_current_user)])
+app.include_router(router)  <span class="c"># after the routes are defined</span>
+</code></pre>
+<h2 id="3-dependencies"><span class="n">3</span><span>Dependencies</span></h2>
+<p class="lead"><strong>A dependency is a function that FastAPI runs before the route, to check something or to prepare a value.</strong></p>
+<p>A dependency can need other dependencies. FastAPI runs each one only once per request:</p>
+<pre><code class="language-text">route
+├── require_permission      403 if not allowed
+│   └── get_current_user    401 if no login
+│       └── get_db          opens the session
+└── get_db                  same session, not opened again
+</code></pre>
+<pre><code class="language-python">def get_db():
+    db = SessionLocal()
+    try:
+        yield db  <span class="c"># the route uses the session now</span>
+    finally:
+        db.close()  <span class="c"># step 9, also after an error</span>
+
+DB = Annotated[Session, Depends(get_db)]
+User = Annotated[str, Depends(get_current_user)]  <span class="c"># get_current_user raises the 401</span>
+</code></pre>
+<ul>
+<li><strong>In tests,</strong> a dependency can be replaced: <code>app.dependency_overrides[get_db] = get_test_db</code>.</li>
+<li><strong><code>lifespan</code></strong> is the same idea for the whole app: the code before its <code>yield</code> runs at startup, the code after it at shutdown. Use it for things that all requests share, such as a connection pool.</li>
+</ul>
+<h2 id="4-validation"><span class="n">4</span><span>Validation</span></h2>
+<p class="lead"><strong>FastAPI compares the input with the type hints and Pydantic models, and answers <code>422</code> if something does not fit.</strong></p>
+<pre><code class="language-python">class ProjectIn(BaseModel):  <span class="c"># step 4: what may come in</span>
+    name: str = Field(min_length=3, max_length=100)
+    pages: int = Field(gt=0)
+
+class ProjectOut(BaseModel):  <span class="c"># step 7: what may go out</span>
+    id: int
+    name: str
+</code></pre>
+<p><img class="medium" src="diagrams/fastapi-request-flow-422.png" alt="A real 422 answer in Chrome's Network panel"></p>
+<ul>
+<li><strong><code>loc</code></strong> says where the problem is, <strong><code>msg</code></strong> what is wrong. With several problems, the list has several entries.</li>
+<li><strong>On the way out,</strong> fields that are not in <code>ProjectOut</code>, such as <code>owner</code>, are removed.</li>
+</ul>
+<h2 id="5-route-service-repository"><span class="n">5</span><span>Route, service, repository</span></h2>
+<p class="lead"><strong>Three layers with one job each, so business rules do not mix with HTTP or SQL.</strong></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Its job</th>
+<th>Must not contain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Route</strong></td>
+<td>takes the input, returns the response</td>
+<td>business rules, SQL</td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td>business rules: is this name still free?</td>
+<td>status codes, SQL</td>
+</tr>
+<tr>
+<td><strong>Repository</strong></td>
+<td>database queries</td>
+<td>business rules, status codes</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">@router.post(&quot;&quot;, status_code=201, response_model=ProjectOut)
+def create(data: ProjectIn, db: DB, user: User):  <span class="c"># route</span>
+    return create_project(ProjectRepository(db), data, user)
+
+def create_project(repo, data, owner):  <span class="c"># service</span>
+    if repo.by_name(data.name):
+        raise NameTaken(data.name)  <span class="c"># a business error, no status code</span>
+    return repo.add(Project(name=data.name, pages=data.pages, owner=owner))
+</code></pre>
+<p><code>ProjectRepository</code>, not shown here, runs the two database queries. A Celery task can call the same service, because it contains no HTTP. For a small app with simple routes, three layers are too much.</p>
+<h2 id="6-def-or-async-def"><span class="n">6</span><span><code>def</code> or <code>async def</code></span></h2>
+<p class="lead"><strong>An <code>async def</code> route runs on the event loop. A <code>def</code> route runs in a separate thread.</strong></p>
+<p>The <strong>event loop</strong> is one thread that switches between requests. When a request has to wait at an <code>await</code>, the loop works on another one. A blocking call does not give the loop back, so all other requests stand still.</p>
+<p><img class="medium" src="diagrams/fastapi-request-flow-async.svg" alt="A blocking call in async def makes all requests wait; in def it does not"></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>The code in the route</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>waits with <code>await</code> (<code>httpx</code>, <code>asyncpg</code>)</td>
+<td><code>async def</code></td>
+</tr>
+<tr>
+<td>blocks (SQLAlchemy with psycopg2, <code>requests</code>, files)</td>
+<td><code>def</code></td>
+</tr>
+<tr>
+<td>both</td>
+<td><code>async def</code>, with <code>await run_in_threadpool(blocking_function)</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Measured with 10 requests at the same time, each blocking for 0.5 s: <code>def</code> 0.55 s, <code>async def</code> 5.06 s.</li>
+<li><code>def</code> routes share <strong>40 threads</strong> per worker process by default. If all are busy, the next request waits.</li>
+</ul>
+<h2 id="7-errors"><span class="n">7</span><span>Errors</span></h2>
+<p class="lead"><strong>An exception handler turns an error from any step into a response.</strong></p>
+<pre><code class="language-python">@app.exception_handler(NameTaken)
+def name_taken(request: Request, error: NameTaken):
+    detail = f&quot;The name '{error}' is taken&quot;
+    return JSONResponse({&quot;detail&quot;: detail}, status_code=409)
+</code></pre>
+<ul>
+<li><strong><code>HTTPException(404, "…")</code></strong> needs no handler. Use it in routes and dependencies.</li>
+<li><strong>Unknown errors</strong> become <code>500</code>. The details go to the log, not to the client.</li>
+</ul>
+<h2 id="8-work-after-the-response"><span class="n">8</span><span>Work after the response</span></h2>
+<p class="lead"><strong>Small work can run after the response in the same process; long or important work goes to a separate worker.</strong></p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>BackgroundTasks</code></th>
+<th>Celery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runs in</td>
+<td>the same process as the API</td>
+<td>a separate worker process</td>
+</tr>
+<tr>
+<td>If it stops</td>
+<td>the task is lost</td>
+<td>waiting tasks stay in the broker</td>
+</tr>
+<tr>
+<td>Retry</td>
+<td>no</td>
+<td>yes, if set in the task</td>
+</tr>
+<tr>
+<td>Good for</td>
+<td>one email, a log entry</td>
+<td>long or important jobs</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="common-mistakes">Common mistakes</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What goes wrong</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HTTPException</code> in a service</td>
+<td>a Celery task cannot use it properly</td>
+<td>own error + handler</td>
+</tr>
+<tr>
+<td><code>detail=str(error)</code> in a <code>500</code></td>
+<td>SQL and internals reach the client</td>
+<td>log it, send a general text</td>
+</tr>
+<tr>
+<td><code>except</code> in a <code>yield</code> dependency without <code>raise</code></td>
+<td>the real error is hidden</td>
+<td><code>raise</code> it again</td>
+</tr>
+<tr>
+<td>Returning a database object without <code>response_model</code></td>
+<td>private fields leak</td>
+<td><code>response_model</code></td>
+</tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Previous and next topic"><a class="prev" href="http-and-rest.html">← HTTP and REST</a><a class="next" href="authentication-and-authorization.html">Authentication and authorization →</a></nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 585" width="760" height="585" role="img" aria-labelledby="fastapi-request-flow-steps-title fastapi-request-flow-steps-desc">
+  <title id="fastapi-request-flow-steps-title">The steps of one request</title>
+  <desc id="fastapi-request-flow-steps-desc">Nine steps from top to bottom: middleware in, router, dependencies, validation, route, service, response model, middleware out, and cleanup. Each step has its error codes and its line in the log.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="fastapi-request-flow-steps-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="585"/>
+  <text class="label" x="20" y="30">Step</text>
+  <text class="label" x="190" y="30">What it does</text>
+  <text class="label" x="405" y="30">Can send</text>
+  <text class="label" x="490" y="30">Line in the log</text>
+  <line class="line" x1="20" y1="40" x2="740" y2="40"/>
+  <rect class="box" x="10" y="54" width="168" height="36"/>
+  <text class="name small" x="94" y="77">1. Middleware, in</text>
+  <text class="label" x="190" y="77">gives the request an ID</text>
+  <text class="label" x="405" y="77"></text>
+  <text class="label" x="490" y="77">middleware: request in</text>
+  <polyline class="line" points="95,90 95,108" marker-end="url(#fastapi-request-flow-steps-arrow)"/>
+  <rect class="box" x="10" y="108" width="168" height="36"/>
+  <text class="name small" x="94" y="131">2. Router</text>
+  <text class="label" x="190" y="131">finds the route</text>
+  <text class="label" x="405" y="131">404, 405</text>
+  <polyline class="line" points="95,144 95,162" marker-end="url(#fastapi-request-flow-steps-arrow)"/>
+  <rect class="box" x="10" y="162" width="168" height="36"/>
+  <text class="name small" x="94" y="185">3. Dependencies</text>
+  <text class="label" x="190" y="185">check login, open session</text>
+  <text class="label" x="405" y="185">401, 403</text>
+  <text class="label" x="490" y="177">dependency: user is anna</text>
+  <text class="label" x="490" y="194">dependency: database session opened</text>
+  <polyline class="line" points="95,198 95,216" marker-end="url(#fastapi-request-flow-steps-arrow)"/>
+  <rect class="box" x="10" y="216" width="168" height="36"/>
+  <text class="name small" x="94" y="239">4. Validation</text>
+  <text class="label" x="190" y="239">checks the input</text>
+  <text class="label" x="405" y="239">422</text>
+  <polyline class="line" points="95,252 95,270" marker-end="url(#fastapi-request-flow-steps-arrow)"/>
+  <rect class="box key" x="10" y="270" width="168" height="36"/>
+  <text class="name small" x="94" y="293">5. Route</text>
+  <text class="label" x="190" y="293">calls the service</text>
+  <text class="label" x="405" y="293"></text>
+  <text class="label" x="490" y="293">route: data is valid</text>
+  <polyline class="line" points="95,306 95,324" marker-end="url(#fastapi-request-flow-steps-arrow)"/>
+  <rect class="box" x="10" y="324" width="168" height="36"/>
+  <text class="name small" x="94" y="347">6. Service</text>
+  <text class="label" x="190" y="347">applies the business rules</text>
+  <text class="label" x="405" y="347">409</text>
+  <text class="label" x="490" y="347">service: create project</text>
+  <polyline class="line" points="95,360 95,378" marker-end="url(#fastapi-request-flow-steps-arrow)"/>
+  <rect class="box" x="10" y="378" width="168" height="36"/>
+  <text class="name small" x="94" y="401">7. Response model</text>
+  <text class="label" x="190" y="401">keeps only the allowed fields</text>
+  <text class="label" x="405" y="401">500</text>
+  <polyline class="line" points="95,414 95,432" marker-end="url(#fastapi-request-flow-steps-arrow)"/>
+  <rect class="box" x="10" y="432" width="168" height="36"/>
+  <text class="name small" x="94" y="455">8. Middleware, out</text>
+  <text class="label" x="190" y="455">adds the ID to the response</text>
+  <text class="label" x="405" y="455"></text>
+  <text class="label" x="490" y="455">middleware: response out, 201, 12 ms</text>
+  <polyline class="line" points="95,468 95,486" marker-end="url(#fastapi-request-flow-steps-arrow)"/>
+  <rect class="box" x="10" y="486" width="168" height="36"/>
+  <text class="name small" x="94" y="509">9. Cleanup</text>
+  <text class="label" x="190" y="509">closes the session</text>
+  <text class="label" x="405" y="509"></text>
+  <text class="label" x="490" y="509">dependency: database session closed</text>
+  <text class="caption" x="380" y="567">Fig. 1.  One POST /projects from top to bottom, with the log it really wrote.</text>
+</svg>

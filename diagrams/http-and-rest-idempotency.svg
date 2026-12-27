@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" role="img" aria-labelledby="http-and-rest-idempotency-title http-and-rest-idempotency-desc">
+  <title id="http-and-rest-idempotency-title">Idempotency key</title>
+  <desc id="http-and-rest-idempotency-desc">The client sends a POST with key abc. The server creates job 9, but the answer is lost. The client sends the same request with the same key and gets job 9 again. No second job is created.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="http-and-rest-idempotency-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="390"/>
+  <rect class="box" x="20" y="45" width="140" height="255"/>
+  <text class="name" x="90" y="159.5">Client</text>
+  <text class="sub" x="90" y="178.5">makes the key</text>
+  <text class="sub" x="90" y="195.5">once per job</text>
+  <rect class="box key" x="585" y="45" width="155" height="255"/>
+  <text class="name" x="662.5" y="159.5">API</text>
+  <text class="sub" x="662.5" y="178.5">saves each key</text>
+  <text class="sub" x="662.5" y="195.5">with its answer</text>
+  <polyline class="line" points="160,85 585,85" marker-end="url(#http-and-rest-idempotency-arrow)"/>
+  <text class="label mid" x="372" y="77">1. POST, Idempotency-Key: abc</text>
+  <polyline class="line dashed" points="585,135 400,135" marker-end="url(#http-and-rest-idempotency-arrow)"/>
+  <text class="label mid" x="492" y="127">2. creates job 9</text>
+  <text class="label end" x="390" y="140">✕  answer is lost</text>
+  <polyline class="line" points="160,205 585,205" marker-end="url(#http-and-rest-idempotency-arrow)"/>
+  <text class="label mid" x="372" y="197">3. same POST, same key: abc</text>
+  <polyline class="line" points="585,260 160,260" marker-end="url(#http-and-rest-idempotency-arrow)"/>
+  <text class="label mid" x="372" y="252">4. 202, job 9 again</text>
+  <text class="caption" x="380" y="372">Fig. 3.  The retry has the same key, so no second job is created.</text>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="http-and-rest-status-title http-and-rest-status-desc">
+  <title id="http-and-rest-status-title">Which error code to send</title>
+  <desc id="http-and-rest-status-desc">Checks in order: login valid, otherwise 401. Allowed, otherwise 403. Resource exists, otherwise 404. Data valid, otherwise 422. No conflict, otherwise 409. Then run the code; an unexpected error gives 500.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="http-and-rest-status-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="400"/>
+  <rect class="box" x="20" y="60" width="104" height="60"/>
+  <text class="name small" x="72" y="95">Login valid?</text>
+  <polyline class="line" points="124,90 146,90" marker-end="url(#http-and-rest-status-arrow)"/>
+  <polyline class="line" points="72,120 72,205" marker-end="url(#http-and-rest-status-arrow)"/>
+  <text class="label" x="80" y="165">no</text>
+  <rect class="box" x="20" y="205" width="104" height="65"/>
+  <text class="name" x="72" y="233.5">401</text>
+  <text class="sub" x="72" y="252.5">log in</text>
+  <rect class="box" x="146" y="60" width="104" height="60"/>
+  <text class="name small" x="198" y="95">Allowed?</text>
+  <polyline class="line" points="250,90 272,90" marker-end="url(#http-and-rest-status-arrow)"/>
+  <polyline class="line" points="198,120 198,205" marker-end="url(#http-and-rest-status-arrow)"/>
+  <text class="label" x="206" y="165">no</text>
+  <rect class="box" x="146" y="205" width="104" height="65"/>
+  <text class="name" x="198" y="233.5">403</text>
+  <text class="sub" x="198" y="252.5">no permission</text>
+  <rect class="box" x="272" y="60" width="104" height="60"/>
+  <text class="name small" x="324" y="95">Exists?</text>
+  <polyline class="line" points="376,90 398,90" marker-end="url(#http-and-rest-status-arrow)"/>
+  <polyline class="line" points="324,120 324,205" marker-end="url(#http-and-rest-status-arrow)"/>
+  <text class="label" x="332" y="165">no</text>
+  <rect class="box" x="272" y="205" width="104" height="65"/>
+  <text class="name" x="324" y="233.5">404</text>
+  <text class="sub" x="324" y="252.5">not found</text>
+  <rect class="box" x="398" y="60" width="104" height="60"/>
+  <text class="name small" x="450" y="95">Data valid?</text>
+  <polyline class="line" points="502,90 524,90" marker-end="url(#http-and-rest-status-arrow)"/>
+  <polyline class="line" points="450,120 450,205" marker-end="url(#http-and-rest-status-arrow)"/>
+  <text class="label" x="458" y="165">no</text>
+  <rect class="box" x="398" y="205" width="104" height="65"/>
+  <text class="name" x="450" y="233.5">422</text>
+  <text class="sub" x="450" y="252.5">fix the data</text>
+  <rect class="box" x="524" y="60" width="104" height="60"/>
+  <text class="name small" x="576" y="95">No conflict?</text>
+  <polyline class="line" points="628,90 650,90" marker-end="url(#http-and-rest-status-arrow)"/>
+  <polyline class="line" points="576,120 576,205" marker-end="url(#http-and-rest-status-arrow)"/>
+  <text class="label" x="584" y="165">no</text>
+  <rect class="box" x="524" y="205" width="104" height="65"/>
+  <text class="name" x="576" y="233.5">409</text>
+  <text class="sub" x="576" y="252.5">read again</text>
+  <text class="label mid" x="380" y="40">yes → next check</text>
+  <rect class="box" x="650" y="60" width="90" height="60"/>
+  <text class="name" x="695" y="95">Run it</text>
+  <polyline class="line" points="680,120 680,205" marker-end="url(#http-and-rest-status-arrow)"/>
+  <rect class="box" x="650" y="205" width="90" height="65"/>
+  <text class="name" x="695" y="233.5">2xx</text>
+  <text class="sub" x="695" y="252.5">success</text>
+  <text class="label mid" x="380" y="320">The code fails while it runs: 500. The proxy gets no answer in time: 504.</text>
+  <text class="caption" x="380" y="382">Fig. 4.  Typical checks for one request. The first one that fails gives the code.</text>
+</svg>

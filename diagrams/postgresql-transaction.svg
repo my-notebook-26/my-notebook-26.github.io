@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img" aria-labelledby="postgresql-transaction-title postgresql-transaction-desc">
+  <title id="postgresql-transaction-title">Transaction</title>
+  <desc id="postgresql-transaction-desc">A transaction deletes the old files and inserts the new ones. Commit saves both changes. An error rolls both back, so the old files are still there.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="postgresql-transaction-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="350"/>
+  <rect class="box" x="20" y="115" width="90" height="60"/>
+  <text class="name" x="65" y="150">BEGIN</text>
+  <rect class="box" x="160" y="115" width="150" height="60"/>
+  <text class="name" x="235" y="141">1. delete</text>
+  <text class="sub" x="235" y="160">the old files</text>
+  <rect class="box" x="360" y="115" width="150" height="60"/>
+  <text class="name" x="435" y="141">2. insert</text>
+  <text class="sub" x="435" y="160">the new files</text>
+  <rect class="box key" x="590" y="45" width="150" height="65"/>
+  <text class="name" x="665" y="73.5">COMMIT</text>
+  <text class="sub" x="665" y="92.5">both saved</text>
+  <rect class="box" x="590" y="195" width="150" height="65"/>
+  <text class="name" x="665" y="223.5">ROLLBACK</text>
+  <text class="sub" x="665" y="242.5">both undone</text>
+  <polyline class="line" points="110,145 160,145" marker-end="url(#postgresql-transaction-arrow)"/>
+  <polyline class="line" points="310,145 360,145" marker-end="url(#postgresql-transaction-arrow)"/>
+  <polyline class="line" points="510,130 550,130 550,77 590,77" marker-end="url(#postgresql-transaction-arrow)"/>
+  <text class="label end" x="542" y="95">no error</text>
+  <polyline class="line" points="510,160 550,160 550,215 590,215" marker-end="url(#postgresql-transaction-arrow)"/>
+  <text class="label end" x="542" y="205">error in step 2</text>
+  <polyline class="line dashed" points="235,175 235,245 590,245" marker-end="url(#postgresql-transaction-arrow)"/>
+  <text class="label mid" x="400" y="262">error in step 1</text>
+  <text class="caption" x="380" y="332">Fig. 5.  Both changes are saved, or neither is.</text>
+</svg>

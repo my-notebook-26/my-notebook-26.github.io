@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" width="560" height="330" role="img" aria-labelledby="authentication-and-authorization-refresh-title authentication-and-authorization-refresh-desc">
+  <title id="authentication-and-authorization-refresh-title">Refresh flow</title>
+  <desc id="authentication-and-authorization-refresh-desc">The access token has expired, so the API answers 401. The client sends the refresh token to the login server, gets two new tokens and repeats the request.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="authentication-and-authorization-refresh-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="560" height="330"/>
+  <rect class="box" x="15" y="20" width="110" height="255"/>
+  <text class="name" x="70" y="152.5">Client</text>
+  <rect class="box" x="420" y="20" width="125" height="80"/>
+  <text class="name" x="482.5" y="65">API</text>
+  <rect class="box key" x="420" y="130" width="125" height="65"/>
+  <text class="name" x="482.5" y="167.5">Login server</text>
+  <rect class="box" x="420" y="220" width="125" height="55"/>
+  <text class="name" x="482.5" y="252.5">API</text>
+  <polyline class="line" points="125,45 420,45" marker-end="url(#authentication-and-authorization-refresh-arrow)"/>
+  <text class="label mid" x="272" y="37">1. request + access token</text>
+  <polyline class="line" points="420,82 125,82" marker-end="url(#authentication-and-authorization-refresh-arrow)"/>
+  <text class="label mid" x="272" y="74">2. 401, token has expired</text>
+  <polyline class="line" points="125,150 420,150" marker-end="url(#authentication-and-authorization-refresh-arrow)"/>
+  <text class="label mid" x="272" y="142">3. refresh token</text>
+  <polyline class="line" points="420,183 125,183" marker-end="url(#authentication-and-authorization-refresh-arrow)"/>
+  <text class="label mid" x="272" y="175">4. new access + new refresh token</text>
+  <polyline class="line" points="125,248 420,248" marker-end="url(#authentication-and-authorization-refresh-arrow)"/>
+  <text class="label mid" x="272" y="240">5. same request + new access token</text>
+  <text class="caption" x="280" y="312">Fig. 2.  The user notices nothing.</text>
+</svg>

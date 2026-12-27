@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" aria-labelledby="authentication-and-authorization-session-token-title authentication-and-authorization-session-token-desc">
+  <title id="authentication-and-authorization-session-token-title">Session and JWT</title>
+  <desc id="authentication-and-authorization-session-token-desc">With a session the client sends an ID and the API looks it up in Redis. With a JWT the client sends signed data and the API checks the signature itself.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="authentication-and-authorization-session-token-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="560" height="300"/>
+  <text class="label" x="15" y="25">Session</text>
+  <rect class="box" x="15" y="35" width="100" height="60"/>
+  <text class="name" x="65" y="70">Client</text>
+  <rect class="box" x="250" y="35" width="100" height="60"/>
+  <text class="name" x="300" y="70">API</text>
+  <polyline class="line" points="115,65 250,65" marker-end="url(#authentication-and-authorization-session-token-arrow)"/>
+  <text class="label mid" x="182" y="57">ID a8f3...</text>
+  <text class="label" x="15" y="145">JWT</text>
+  <rect class="box" x="15" y="155" width="100" height="60"/>
+  <text class="name" x="65" y="190">Client</text>
+  <rect class="box" x="250" y="155" width="100" height="60"/>
+  <text class="name" x="300" y="190">API</text>
+  <polyline class="line" points="115,185 250,185" marker-end="url(#authentication-and-authorization-session-token-arrow)"/>
+  <text class="label mid" x="182" y="177">signed data</text>
+  <rect class="box key" x="450" y="35" width="95" height="60"/>
+  <text class="name" x="497.5" y="61">Redis</text>
+  <text class="sub" x="497.5" y="80">a8f3 = user 42</text>
+  <polyline class="line" points="350,55 450,55" marker-end="url(#authentication-and-authorization-session-token-arrow)"/>
+  <text class="label mid" x="400" y="47">who?</text>
+  <polyline class="line" points="450,80 350,80" marker-end="url(#authentication-and-authorization-session-token-arrow)"/>
+  <text class="label mid" x="400" y="97">user 42</text>
+  <text class="label" x="365" y="182">checks the signature with</text>
+  <text class="label" x="365" y="200">its key: user 42</text>
+  <text class="caption" x="280" y="282">Fig. 1.  A session needs a lookup, a JWT only a signature check.</text>
+</svg>

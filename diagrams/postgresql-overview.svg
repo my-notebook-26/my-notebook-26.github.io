@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-labelledby="postgresql-overview-title postgresql-overview-desc">
+  <title id="postgresql-overview-title">From the API to the disk</title>
+  <desc id="postgresql-overview-desc">FastAPI and the worker use SQLAlchemy. SQLAlchemy builds the SQL, the psycopg2 driver sends it to PostgreSQL over the network, and PostgreSQL stores the data on disk.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="postgresql-overview-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="330"/>
+  <rect class="box" x="20" y="45" width="120" height="70"/>
+  <text class="name" x="80" y="76">FastAPI</text>
+  <text class="sub" x="80" y="95">handles requests</text>
+  <rect class="box" x="20" y="190" width="120" height="70"/>
+  <text class="name" x="80" y="221">Worker</text>
+  <text class="sub" x="80" y="240">does slow jobs</text>
+  <rect class="box" x="230" y="110" width="150" height="85"/>
+  <text class="name" x="305" y="139.5">SQLAlchemy</text>
+  <text class="sub" x="305" y="158.5">Python objects</text>
+  <text class="sub" x="305" y="175.5">become SQL</text>
+  <rect class="box key" x="555" y="110" width="185" height="85"/>
+  <text class="name" x="647.5" y="139.5">PostgreSQL</text>
+  <text class="sub" x="647.5" y="158.5">runs the SQL,</text>
+  <text class="sub" x="647.5" y="175.5">stores rows on disk</text>
+  <polyline class="line" points="140,80 185,80 185,135 230,135" marker-end="url(#postgresql-overview-arrow)"/>
+  <polyline class="line" points="140,225 185,225 185,170 230,170" marker-end="url(#postgresql-overview-arrow)"/>
+  <polyline class="line" points="380,137 555,137" marker-end="url(#postgresql-overview-arrow)"/>
+  <text class="label mid" x="467" y="129">SQL, port 5432</text>
+  <polyline class="line" points="555,170 380,170" marker-end="url(#postgresql-overview-arrow)"/>
+  <text class="label mid" x="467" y="187">rows</text>
+  <text class="label mid" x="467" y="95">psycopg2 (driver)</text>
+  <text class="caption" x="380" y="312">Fig. 1.  SQLAlchemy builds the SQL, psycopg2 sends it, PostgreSQL runs it.</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" aria-labelledby="authentication-and-authorization-oidc-title authentication-and-authorization-oidc-desc">
+  <title id="authentication-and-authorization-oidc-title">Authorization code flow with PKCE</title>
+  <desc id="authentication-and-authorization-oidc-desc">The app sends the user to the login server with the hash of a random verifier. The user logs in. The browser comes back with a code. The app exchanges code and verifier for tokens and calls the API with the access token.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="authentication-and-authorization-oidc-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="430"/>
+  <rect class="box" x="20" y="30" width="150" height="340"/>
+  <text class="name" x="95" y="187">App</text>
+  <text class="sub" x="95" y="206">creates a random</text>
+  <text class="sub" x="95" y="223">code_verifier</text>
+  <rect class="box key" x="560" y="30" width="180" height="235"/>
+  <text class="name" x="650" y="143.5">Login server</text>
+  <text class="sub" x="650" y="162.5">Google or Keycloak</text>
+  <rect class="box" x="560" y="305" width="180" height="65"/>
+  <text class="name" x="650" y="342.5">API</text>
+  <polyline class="line" points="170,65 560,65" marker-end="url(#authentication-and-authorization-oidc-arrow)"/>
+  <text class="label mid" x="365" y="57">1. redirect, with the hash of the verifier</text>
+  <text class="label mid" x="365" y="105">2. the user logs in at the login server</text>
+  <polyline class="line" points="560,145 170,145" marker-end="url(#authentication-and-authorization-oidc-arrow)"/>
+  <text class="label mid" x="365" y="137">3. redirect back, with a code</text>
+  <polyline class="line" points="170,190 560,190" marker-end="url(#authentication-and-authorization-oidc-arrow)"/>
+  <text class="label mid" x="365" y="182">4. code + code_verifier</text>
+  <polyline class="line" points="560,235 170,235" marker-end="url(#authentication-and-authorization-oidc-arrow)"/>
+  <text class="label mid" x="365" y="227">5. ID token + access token</text>
+  <polyline class="line" points="170,338 560,338" marker-end="url(#authentication-and-authorization-oidc-arrow)"/>
+  <text class="label mid" x="365" y="330">6. request + access token</text>
+  <text class="caption" x="380" y="412">Fig. 3.  Authorization code flow with PKCE.</text>
+</svg>

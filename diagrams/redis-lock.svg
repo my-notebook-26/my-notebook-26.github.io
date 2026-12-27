@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" width="760" height="350" role="img" aria-labelledby="redis-lock-title redis-lock-desc">
+  <title id="redis-lock-title">Lock</title>
+  <desc id="redis-lock-desc">Worker A sets the lock key and gets OK. Worker B tries the same key and is refused. A deletes the key when done, or it expires after 30 seconds.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="redis-lock-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="350"/>
+  <rect class="box" x="20" y="50" width="150" height="70"/>
+  <text class="name" x="95" y="81">Worker A</text>
+  <text class="sub" x="95" y="100">arrives first</text>
+  <rect class="box" x="20" y="205" width="150" height="70"/>
+  <text class="name" x="95" y="236">Worker B</text>
+  <text class="sub" x="95" y="255">arrives second</text>
+  <rect class="box key" x="530" y="115" width="210" height="95"/>
+  <text class="name" x="635" y="149.5">Redis</text>
+  <text class="sub" x="635" y="168.5">lock:job9 = token of A</text>
+  <text class="sub" x="635" y="185.5">deleted after 30 s</text>
+  <polyline class="line" points="170,68 570,68 570,115" marker-end="url(#redis-lock-arrow)"/>
+  <text class="label mid" x="350" y="60">1. create the key → OK, start the work</text>
+  <polyline class="line" points="170,100 440,100 440,145 530,145" marker-end="url(#redis-lock-arrow)"/>
+  <text class="label mid" x="305" y="118">3. work finished: delete the key</text>
+  <polyline class="line" points="170,240 570,240 570,210" marker-end="url(#redis-lock-arrow)"/>
+  <text class="label mid" x="350" y="232">2. create the same key → refused</text>
+  <text class="label mid" x="350" y="260">the key already exists, so B skips the job</text>
+  <text class="caption" x="380" y="332">Fig. 6.  Lock: only the first worker can create the key.</text>
+</svg>
