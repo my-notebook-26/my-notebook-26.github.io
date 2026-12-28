@@ -9,11 +9,13 @@
 <body class="notes">
 <nav><a href="index.html">All topics</a><a href="postgresql.html" aria-current=page>Notes</a><a href="postgresql-questions.html">Questions</a><span>4 of 7</span></nav>
 <main>
-<h1 id="postgresql"><span class="n">4</span><span>PostgreSQL</span></h1>
+<section class="split"><h1 id="postgresql"><span class="n">4</span><span>PostgreSQL</span></h1>
 <p class="jump"><a href="#1-tables-and-keys">1. Tables and keys</a> <a href="#2-joins-and-the-n1-problem">2. Joins and the N+1 problem</a> <a href="#3-index">3. Index</a> <a href="#4-transaction">4. Transaction</a> <a href="#5-row-lock">5. Row lock</a> <a href="#6-connection-pool">6. Connection pool</a> <a href="#7-migration">7. Migration</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
 <p class="lead"><strong>PostgreSQL is a relational database: it stores data on disk in tables with fixed columns, and is queried with SQL.</strong></p>
+<div class="figs"><p><img alt="From the API to the disk: SQLAlchemy, the driver and PostgreSQL" src="diagrams/postgresql-overview.svg" /></p>
+</div>
+<div class="text">
 <p>It is the app's <strong>source of truth</strong>: it keeps the permanent data, while Redis keeps data that is temporary or can be rebuilt. The code reaches it through <strong>SQLAlchemy</strong>, a Python library whose <strong>ORM</strong> (Object-Relational Mapper) maps each table to a class and each row to an object.</p>
-<p><img alt="From the API to the disk: SQLAlchemy, the driver and PostgreSQL" src="diagrams/postgresql-overview.svg" /></p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -44,9 +46,12 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="1-tables-and-keys"><span class="n">1</span><span>Tables and keys</span></h2>
+</div></section>
+<section class="split"><h2 id="1-tables-and-keys"><span class="n">1</span><span>Tables and keys</span></h2>
 <p class="lead"><strong>A primary key identifies one row; a foreign key must match a row in another table, so the database itself refuses broken links.</strong></p>
-<p><img alt="Tables: one user has many projects, one project has many files" src="diagrams/postgresql-tables.svg" /></p>
+<div class="figs"><p><img alt="Tables: one user has many projects, one project has many files" src="diagrams/postgresql-tables.svg" /></p>
+</div>
+<div class="text">
 <pre><code class="language-sql">CREATE TABLE users (
     id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email text NOT NULL UNIQUE
@@ -107,9 +112,12 @@ def get_db():
     with SessionLocal() as db:                <span class="c"># always closed, also on an error</span>
         yield db
 </code></pre>
-<h2 id="2-joins-and-the-n1-problem"><span class="n">2</span><span>Joins and the N+1 problem</span></h2>
+</div></section>
+<section class="split"><h2 id="2-joins-and-the-n1-problem"><span class="n">2</span><span>Joins and the N+1 problem</span></h2>
 <p class="lead"><strong>A join combines rows from two tables that share a key. N+1 means one query for a list, then one more query for every row in it.</strong></p>
-<p><img alt="N+1: 21 queries for 20 projects, compared with 2 queries" src="diagrams/postgresql-n-plus-one.svg" /></p>
+<div class="figs"><p><img alt="N+1: 21 queries for 20 projects, compared with 2 queries" src="diagrams/postgresql-n-plus-one.svg" /></p>
+</div>
+<div class="text">
 <div class="table"><table>
 <thead>
 <tr>
@@ -152,9 +160,12 @@ def list_projects(
 <li><strong>SQL injection:</strong> user input that runs as SQL. Never build a query with an f-string; pass values as parameters.</li>
 <li>A large <code>OFFSET</code> is slow, because the skipped rows are still read. For deep pages, continue from the last ID: <code>WHERE id &lt; 980</code>.</li>
 </ul>
-<h2 id="3-index"><span class="n">3</span><span>Index</span></h2>
+</div></section>
+<section class="split"><h2 id="3-index"><span class="n">3</span><span>Index</span></h2>
 <p class="lead"><strong>An index is a sorted copy of one or more columns that points to the rows, so PostgreSQL finds them without reading the whole table.</strong></p>
-<p><img alt="Index: a full table scan compared with an index lookup" src="diagrams/postgresql-index.svg" /></p>
+<div class="figs"><p><img alt="Index: a full table scan compared with an index lookup" src="diagrams/postgresql-index.svg" /></p>
+</div>
+<div class="text">
 <p>The default type is a <strong>B-tree</strong>. It works for <code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code> and <code>ORDER BY</code>.</p>
 <pre><code class="language-sql">CREATE TABLE events (
     id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -193,9 +204,12 @@ SELECT * FROM events WHERE project_id = 42 ORDER BY created_at DESC LIMIT 20;
 <li>A primary key and a <code>UNIQUE</code> column get an index automatically. A <strong>foreign key does not</strong>.</li>
 <li>Each index uses disk space and makes <code>INSERT</code> and <code>UPDATE</code> slower, so index only what is often filtered, joined or sorted.</li>
 </ul>
-<h2 id="4-transaction"><span class="n">4</span><span>Transaction</span></h2>
+</div></section>
+<section class="split"><h2 id="4-transaction"><span class="n">4</span><span>Transaction</span></h2>
 <p class="lead"><strong>A transaction groups several changes: all are saved (<code>COMMIT</code>) or none are (<code>ROLLBACK</code>).</strong></p>
-<p><img alt="Transaction: commit saves both changes, an error undoes both" src="diagrams/postgresql-transaction.svg" /></p>
+<div class="figs"><p><img alt="Transaction: commit saves both changes, an error undoes both" src="diagrams/postgresql-transaction.svg" /></p>
+</div>
+<div class="text">
 <div class="table"><table>
 <thead>
 <tr>
@@ -235,9 +249,12 @@ SELECT * FROM events WHERE project_id = 42 ORDER BY created_at DESC LIMIT 20;
 <li><strong><code>flush()</code></strong> sends the SQL but does not save it. Only <code>commit()</code> saves.</li>
 <li>Keep transactions short. Do not call an AI service or send an email inside one: its locks and its connection stay busy.</li>
 </ul>
-<h2 id="5-row-lock"><span class="n">5</span><span>Row lock</span></h2>
+</div></section>
+<section class="split"><h2 id="5-row-lock"><span class="n">5</span><span>Row lock</span></h2>
 <p class="lead"><strong><code>SELECT … FOR UPDATE</code> locks the row until the transaction ends, so a second worker must wait and then reads the new value.</strong></p>
-<p><img alt="Row lock: worker B waits until worker A commits" src="diagrams/postgresql-row-lock.svg" /></p>
+<div class="figs"><p><img alt="Row lock: worker B waits until worker A commits" src="diagrams/postgresql-row-lock.svg" /></p>
+</div>
+<div class="text">
 <p>Without the lock, both workers read 4 and both write 5. One update is lost (<strong>lost update</strong>).</p>
 <pre><code class="language-python">def finish_file(db: Session, project_id: int, total: int):
     project = db.scalars(
@@ -263,9 +280,12 @@ def add_member_once(db: Session, project_id: int, user_id: int) -&gt; bool:
 <li>For a simple counter, one statement is enough: <code>UPDATE projects SET files_done = files_done + 1 WHERE id = 7</code>.</li>
 <li><strong>Deadlock:</strong> A waits for B and B waits for A. PostgreSQL stops one of them with an error. Lock rows in the same order everywhere, and retry.</li>
 </ul>
-<h2 id="6-connection-pool"><span class="n">6</span><span>Connection pool</span></h2>
+</div></section>
+<section class="split"><h2 id="6-connection-pool"><span class="n">6</span><span>Connection pool</span></h2>
 <p class="lead"><strong>A connection pool keeps database connections open and lends them to requests, because opening a new one each time is slow.</strong></p>
-<p><img alt="Connection pool: requests borrow connections and give them back" src="diagrams/postgresql-pool.svg" /></p>
+<div class="figs"><p><img alt="Connection pool: requests borrow connections and give them back" src="diagrams/postgresql-pool.svg" /></p>
+</div>
+<div class="text">
 <p>Each process has its own pool. PostgreSQL usually allows 100 connections in total (<code>max_connections</code>), so count all of them:</p>
 <p><code>4 API processes × (5 + 10) = 60 connections</code>, before any worker is added.</p>
 <pre><code class="language-python">engine = create_engine(
@@ -275,9 +295,12 @@ def add_member_once(db: Session, project_id: int, user_id: int) -&gt; bool:
     pool_pre_ping=True,                       <span class="c"># replace dead connections</span>
 )
 </code></pre>
-<h2 id="7-migration"><span class="n">7</span><span>Migration</span></h2>
+</div></section>
+<section class="split"><h2 id="7-migration"><span class="n">7</span><span>Migration</span></h2>
 <p class="lead"><strong>A migration is a file that changes the tables step by step. It is kept in git, so every database gets the same changes in the same order.</strong></p>
-<p><img alt="Migration: Alembic applies the missing files and records the version" src="diagrams/postgresql-migration.svg" /></p>
+<div class="figs"><p><img alt="Migration: Alembic applies the missing files and records the version" src="diagrams/postgresql-migration.svg" /></p>
+</div>
+<div class="text">
 <pre><code class="language-python"># migrations/versions/a1b2_add_priority.py
 from alembic import op
 import sqlalchemy as sa
@@ -302,13 +325,15 @@ alembic downgrade -1                                <span class="c"># undo the l
 <li>A new <code>NOT NULL</code> column needs a <code>server_default</code> if the table already has rows.</li>
 <li>Autogenerate does not see a rename. It writes "drop the old column, add a new one", which deletes the data.</li>
 </ul>
-<h2 id="when-not-to-use-it">When not to use it</h2>
+</div></section>
+<section class="plain"><h2 id="when-not-to-use-it">When not to use it</h2>
 <ul>
 <li>Temporary data that is read all the time: use Redis.</li>
 <li>Large files: keep them in object storage such as S3, and save only the path in PostgreSQL.</li>
 <li>Heavy reports over billions of rows: use a column-based database such as ClickHouse or BigQuery.</li>
 </ul>
-<h2 id="common-mistakes">Common mistakes</h2>
+</section>
+<section class="plain"><h2 id="common-mistakes">Common mistakes</h2>
 <div class="table"><table>
 <thead>
 <tr>
@@ -354,7 +379,7 @@ alembic downgrade -1                                <span class="c"># undo the l
 <td><code>rollback()</code> in <code>except</code></td>
 </tr>
 </tbody>
-</table></div>
+</table></div></section>
 <nav class="pager" aria-label="Previous and next topic"><a class="prev" href="docker.html">← Docker</a><a class="next" href="http-and-rest.html">HTTP and REST →</a></nav>
 </main>
 </body>

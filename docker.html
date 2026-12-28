@@ -9,20 +9,25 @@
 <body class="notes">
 <nav><a href="index.html">All topics</a><a href="docker.html" aria-current=page>Notes</a><a href="docker-questions.html">Questions</a><span>3 of 7</span></nav>
 <main>
-<h1 id="docker"><span class="n">3</span><span>Docker</span></h1>
+<section class="split"><h1 id="docker"><span class="n">3</span><span>Docker</span></h1>
 <p class="jump"><a href="#1-layers-and-cache">1. Layers and cache</a> <a href="#2-two-stage-build">2. Two-stage build</a> <a href="#3-volume">3. Volume</a> <a href="#4-network-and-ports">4. Network and ports</a> <a href="#5-docker-compose">5. Docker Compose</a> <a href="#finding-a-problem">Finding a problem</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
 <p class="lead"><strong>Docker packs an app with everything it needs into an image, and runs that image as a container: an isolated process.</strong></p>
+<div class="figs"><p><img alt="A Dockerfile becomes an image, and the image starts containers" src="diagrams/docker-overview.svg" /></p>
+</div>
+<div class="text">
 <p>The same image runs the same way on a laptop and on a server, because Python, the libraries and the system packages are inside it.</p>
-<p><img alt="A Dockerfile becomes an image, and the image starts containers" src="diagrams/docker-overview.svg" /></p>
 <ul>
 <li><strong>Image:</strong> the read-only result of the build. <strong>Container:</strong> a running process started from it.</li>
 <li><strong>Registry:</strong> a server that stores images, such as Docker Hub.</li>
 <li><strong>Container or virtual machine:</strong> containers share the <strong>kernel</strong> (the core of the operating system) of the host. A virtual machine brings its own full operating system, so it is larger and starts more slowly.</li>
 <li><strong>Namespaces</strong> limit what a process can see. <strong>Cgroups</strong> limit how much CPU and memory it can use.</li>
 </ul>
-<h2 id="1-layers-and-cache"><span class="n">1</span><span>Layers and cache</span></h2>
+</div></section>
+<section class="split"><h2 id="1-layers-and-cache"><span class="n">1</span><span>Layers and cache</span></h2>
 <p class="lead"><strong>Each Dockerfile step makes a layer; Docker reuses unchanged layers, and builds the first changed one and all after it again.</strong></p>
-<p><img alt="Layers: only the last step is built again after a code change" src="diagrams/docker-layers.svg" /></p>
+<div class="figs"><p><img alt="Layers: only the last step is built again after a code change" src="diagrams/docker-layers.svg" /></p>
+</div>
+<div class="text">
 <p>So the packages come first, because they rarely change, and the code comes last.</p>
 <p><strong>Dockerfile</strong></p>
 <pre><code class="language-dockerfile">FROM python:3.11-slim
@@ -76,9 +81,12 @@ docker logs api
 <li><code>-t</code> sets name and version (<strong>tag</strong>), <code>-d</code> runs in the background, <code>-p</code> opens a port.</li>
 <li><strong><code>.dockerignore</code></strong> lists what must stay out of the image: <code>.git/</code>, <code>.venv/</code>, and <code>.env</code> with its passwords.</li>
 </ul>
-<h2 id="2-two-stage-build"><span class="n">2</span><span>Two-stage build</span></h2>
+</div></section>
+<section class="split"><h2 id="2-two-stage-build"><span class="n">2</span><span>Two-stage build</span></h2>
 <p class="lead"><strong>Stage 1 builds the packages with compilers; stage 2 starts clean and copies only the finished packages.</strong></p>
-<p><img alt="Two stages: only the finished packages are copied" src="diagrams/docker-multistage.svg" /></p>
+<div class="figs"><p><img alt="Two stages: only the finished packages are copied" src="diagrams/docker-multistage.svg" /></p>
+</div>
+<div class="text">
 <p><strong>Dockerfile</strong></p>
 <pre><code class="language-dockerfile"># Stage 1: build the packages
 FROM python:3.11-slim AS builder
@@ -106,9 +114,12 @@ CMD [&quot;uvicorn&quot;, &quot;main:app&quot;, &quot;--host&quot;, &quot;0.0.0.
 <li><code>USER appuser</code> runs the app without administrator (root) rights.</li>
 <li><code>PYTHONUNBUFFERED=1</code> makes Python logs appear at once.</li>
 </ul>
-<h2 id="3-volume"><span class="n">3</span><span>Volume</span></h2>
+</div></section>
+<section class="split"><h2 id="3-volume"><span class="n">3</span><span>Volume</span></h2>
 <p class="lead"><strong>A container's own files are deleted with the container; a volume is storage outside it that stays.</strong></p>
-<p><img alt="Volume: a new container finds the data of the old one" src="diagrams/docker-volume.svg" /></p>
+<div class="figs"><p><img alt="Volume: a new container finds the data of the old one" src="diagrams/docker-volume.svg" /></p>
+</div>
+<div class="text">
 <p><strong>Terminal</strong></p>
 <pre><code class="language-bash">docker run -d --name cache -v redis-data:/data redis:7
 docker rm -f cache
@@ -136,9 +147,12 @@ docker run -d --name cache -v redis-data:/data redis:7
 </tbody>
 </table></div>
 <p><code>docker compose down</code> keeps named volumes. <code>docker compose down -v</code> <strong>deletes them and their data</strong>.</p>
-<h2 id="4-network-and-ports"><span class="n">4</span><span>Network and ports</span></h2>
+</div></section>
+<section class="split"><h2 id="4-network-and-ports"><span class="n">4</span><span>Network and ports</span></h2>
 <p class="lead"><strong>Containers on the same network reach each other by name; a published port lets the outside world in.</strong></p>
-<p><img alt="Network: the browser uses a port and the API uses the name redis" src="diagrams/docker-network.svg" /></p>
+<div class="figs"><p><img alt="Network: the browser uses a port and the API uses the name redis" src="diagrams/docker-network.svg" /></p>
+</div>
+<div class="text">
 <p><strong>Terminal</strong></p>
 <pre><code class="language-bash">docker network create backend
 docker run -d --name redis --network backend redis:7
@@ -149,9 +163,12 @@ docker run -d --name api --network backend -p 8008:8008 myapp:1.0
 <li>Inside a container, <code>localhost</code> is <strong>that container itself</strong>.</li>
 <li>The app must listen on <code>0.0.0.0</code>. With <code>127.0.0.1</code> only its own container can reach it.</li>
 </ul>
-<h2 id="5-docker-compose"><span class="n">5</span><span>Docker Compose</span></h2>
+</div></section>
+<section class="split"><h2 id="5-docker-compose"><span class="n">5</span><span>Docker Compose</span></h2>
 <p class="lead"><strong>Compose starts many containers from one file, with their network, volumes, settings and start order.</strong></p>
-<p><img alt="Compose: Redis first, then the API and the worker" src="diagrams/docker-compose.svg" /></p>
+<div class="figs"><p><img alt="Compose: Redis first, then the API and the worker" src="diagrams/docker-compose.svg" /></p>
+</div>
+<div class="text">
 <p><strong>compose.yaml</strong></p>
 <pre><code class="language-yaml">services:
   redis:
@@ -193,7 +210,8 @@ docker compose down
 <li><code>depends_on</code> alone waits until the container has <strong>started</strong>. <code>service_healthy</code> waits until it is <strong>ready</strong>.</li>
 <li><code>env_file</code> gives the settings at start, so one image works for test and for production.</li>
 </ul>
-<h2 id="finding-a-problem">Finding a problem</h2>
+</div></section>
+<section class="plain"><h2 id="finding-a-problem">Finding a problem</h2>
 <div class="table"><table>
 <thead>
 <tr>
@@ -224,14 +242,16 @@ docker compose down
 </tr>
 </tbody>
 </table></div>
-<h2 id="when-not-to-use-it">When not to use it</h2>
+</section>
+<section class="plain"><h2 id="when-not-to-use-it">When not to use it</h2>
 <ul>
 <li>It is one small script on one machine.</li>
 <li>The app has a desktop window for users.</li>
 <li>Full separation is a must: use a virtual machine.</li>
 <li>A managed service does the job, such as a hosted database.</li>
 </ul>
-<h2 id="common-mistakes">Common mistakes</h2>
+</section>
+<section class="plain"><h2 id="common-mistakes">Common mistakes</h2>
 <div class="table"><table>
 <thead>
 <tr>
@@ -277,7 +297,7 @@ docker compose down
 <td>add a <code>USER</code> step</td>
 </tr>
 </tbody>
-</table></div>
+</table></div></section>
 <nav class="pager" aria-label="Previous and next topic"><a class="prev" href="celery.html">← Celery</a><a class="next" href="postgresql.html">PostgreSQL →</a></nav>
 </main>
 </body>

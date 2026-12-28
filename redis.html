@@ -9,11 +9,13 @@
 <body class="notes">
 <nav><a href="index.html">All topics</a><a href="redis.html" aria-current=page>Notes</a><a href="redis-questions.html">Questions</a><span>1 of 7</span></nav>
 <main>
-<h1 id="redis"><span class="n">1</span><span>Redis</span></h1>
+<section class="split"><h1 id="redis"><span class="n">1</span><span>Redis</span></h1>
 <p class="jump"><a href="#1-cache">1. Cache</a> <a href="#2-rate-limit">2. Rate limit</a> <a href="#3-job-queue">3. Job queue</a> <a href="#4-session">4. Session</a> <a href="#5-lock">5. Lock</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
 <p class="lead"><strong>Redis is an in-memory key-value database (NoSQL). Its data stays in RAM, so reads and writes often take less than a millisecond.</strong></p>
+<div class="figs"><p><img alt="Redis beside the database: FastAPI and the worker use both" src="diagrams/redis-overview.svg" /></p>
+</div>
+<div class="text">
 <p>It runs beside the main database. PostgreSQL keeps the permanent data, often on a separate server such as <strong>AWS RDS</strong>. The app connects to it over the network, with the URL from the env file. Redis keeps data that is temporary or can be rebuilt.</p>
-<p><img alt="Redis beside the database: FastAPI and the worker use both" src="diagrams/redis-overview.svg" /></p>
 <ul>
 <li><strong>TTL (time to live):</strong> seconds until Redis deletes a key by itself.</li>
 <li><strong>Atomic:</strong> Redis runs one command at a time, so no other command can interrupt it halfway.</li>
@@ -55,9 +57,12 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="1-cache"><span class="n">1</span><span>Cache</span></h2>
+</div></section>
+<section class="split"><h2 id="1-cache"><span class="n">1</span><span>Cache</span></h2>
 <p class="lead"><strong>Cache-aside: read Redis first; on a miss, read the database and save a copy with a TTL.</strong></p>
-<p><img alt="Cache-aside: check Redis, read the database on a miss, save a copy" src="diagrams/redis-cache-aside.svg" /></p>
+<div class="figs"><p><img alt="Cache-aside: check Redis, read the database on a miss, save a copy" src="diagrams/redis-cache-aside.svg" /></p>
+</div>
+<div class="text">
 <p>Setup shared by all examples:</p>
 <pre><code class="language-python">import json
 import secrets
@@ -91,9 +96,12 @@ def rename_project(project_id: int, name: str):
     r.delete(f&quot;project:{project_id}&quot;)           <span class="c"># then delete the old copy</span>
     return {&quot;status&quot;: &quot;saved&quot;}
 </code></pre>
-<h2 id="2-rate-limit"><span class="n">2</span><span>Rate limit</span></h2>
+</div></section>
+<section class="split"><h2 id="2-rate-limit"><span class="n">2</span><span>Rate limit</span></h2>
 <p class="lead"><strong>Fixed window: count each user's requests with <code>INCR</code>, and let the counter expire after 60 seconds.</strong></p>
-<p><img alt="Rate limit: add one to a counter, refuse above 20" src="diagrams/redis-rate-limit.svg" /></p>
+<div class="figs"><p><img alt="Rate limit: add one to a counter, refuse above 20" src="diagrams/redis-rate-limit.svg" /></p>
+</div>
+<div class="text">
 <pre><code class="language-python">def check_rate_limit(user_id: str):
     key = f&quot;rate:{user_id}&quot;
     with r.pipeline() as pipe:                  <span class="c"># both commands run as one transaction</span>
@@ -103,9 +111,12 @@ def rename_project(project_id: int, name: str):
     if count &gt; 20:
         raise HTTPException(429, &quot;Too many requests&quot;)
 </code></pre>
-<h2 id="3-job-queue"><span class="n">3</span><span>Job queue</span></h2>
+</div></section>
+<section class="split"><h2 id="3-job-queue"><span class="n">3</span><span>Job queue</span></h2>
 <p class="lead"><strong>The API adds a message to a Redis list and answers at once; a separate worker does the slow work.</strong></p>
-<p><img alt="Job queue: the API pushes a message and a worker takes it" src="diagrams/redis-job-queue.svg" /></p>
+<div class="figs"><p><img alt="Job queue: the API pushes a message and a worker takes it" src="diagrams/redis-job-queue.svg" /></p>
+</div>
+<div class="text">
 <ul>
 <li><strong>Acknowledge (ack):</strong> the worker says the job is finished.</li>
 <li><strong>Visibility timeout:</strong> how long Redis waits for the ack before another worker gets the job. Celery's default is 1 hour.</li>
@@ -128,9 +139,12 @@ def start_translation(project_id: int):
     translate_project.delay(project_id)         <span class="c"># LPUSH to Redis, returns at once</span>
     return {&quot;status&quot;: &quot;queued&quot;}
 </code></pre>
-<h2 id="4-session"><span class="n">4</span><span>Session</span></h2>
+</div></section>
+<section class="split"><h2 id="4-session"><span class="n">4</span><span>Session</span></h2>
 <p class="lead"><strong>The server keeps the login in Redis under a random ID; the browser keeps only that ID in a cookie.</strong></p>
-<p><img alt="Session: the browser sends an ID and Redis returns the user" src="diagrams/redis-session.svg" /></p>
+<div class="figs"><p><img alt="Session: the browser sends an ID and Redis returns the user" src="diagrams/redis-session.svg" /></p>
+</div>
+<div class="text">
 <p>Each request restarts the 30 minutes. If Redis does not know the ID, the user must log in again.</p>
 <pre><code class="language-python">SESSION_TTL = 1800                                          <span class="c"># 30 minutes</span>
 
@@ -145,9 +159,12 @@ def get_session_user(session_id: str) -&gt; str | None:
 def logout(session_id: str):
     r.delete(f&quot;session:{session_id}&quot;)                       <span class="c"># works at once, on every server</span>
 </code></pre>
-<h2 id="5-lock"><span class="n">5</span><span>Lock</span></h2>
+</div></section>
+<section class="split"><h2 id="5-lock"><span class="n">5</span><span>Lock</span></h2>
 <p class="lead"><strong><code>SET lock:job9 &lt;token&gt; NX EX 30</code> works only if the key does not exist, so only one worker gets the lock.</strong></p>
-<p><img alt="Lock: worker A gets the key and worker B is refused" src="diagrams/redis-lock.svg" /></p>
+<div class="figs"><p><img alt="Lock: worker A gets the key and worker B is refused" src="diagrams/redis-lock.svg" /></p>
+</div>
+<div class="text">
 <div class="table"><table>
 <thead>
 <tr>
@@ -197,14 +214,16 @@ def run_once(job_id: str) -&gt; bool:
         release_lock(keys=[key], args=[token])  <span class="c"># delete only our own lock</span>
     return True
 </code></pre>
-<h2 id="when-not-to-use-it">When not to use it</h2>
+</div></section>
+<section class="plain"><h2 id="when-not-to-use-it">When not to use it</h2>
 <ul>
 <li>It would be the only copy of data you cannot lose.</li>
 <li>You need joins or complex queries: use PostgreSQL.</li>
 <li>Only one process needs the data: a Python dictionary is enough.</li>
 <li>The data is much larger than the RAM.</li>
 </ul>
-<h2 id="common-mistakes">Common mistakes</h2>
+</section>
+<section class="plain"><h2 id="common-mistakes">Common mistakes</h2>
 <div class="table"><table>
 <thead>
 <tr>
@@ -250,7 +269,7 @@ def run_once(job_id: str) -&gt; bool:
 <td><code>SCAN</code></td>
 </tr>
 </tbody>
-</table></div>
+</table></div></section>
 <nav class="pager" aria-label="Previous and next topic"><a class="next" href="celery.html">Celery →</a></nav>
 </main>
 </body>

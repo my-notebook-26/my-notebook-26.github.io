@@ -69,6 +69,27 @@ details > ul { padding-left: 24px; }
 .blocks a:hover, .blocks a:focus-visible { color: var(--paper); background: var(--accent); border-color: var(--accent); }
 .blocks a:hover .n, .blocks a:focus-visible .n { color: inherit; }
 
+/* home page: a little colour; numbers on a light red chip, question tabs lightly tinted */
+.blocks a .n { display: inline-flex; justify-content: center; align-items: center; width: 26px; height: 26px; margin-right: 10px;
+  border-radius: 6px; background: #f8dcd3; }
+.blocks a:hover .n, .blocks a:focus-visible .n { background: transparent; }
+.blocks a:nth-of-type(even) { background: #f4ecda; }
+.blocks a:nth-of-type(even):hover, .blocks a:nth-of-type(even):focus-visible { background: var(--accent); }
+
+/* wide screens: diagram on the left stays in view, text on the right; phones keep one column */
+@media (min-width: 1100px) {
+  body > nav, main { max-width: 1680px; margin-left: 0; padding-left: 56px; padding-right: 40px; }
+  body > nav { width: auto; margin-left: 56px; margin-right: 40px; padding-left: 0; padding-right: 0; }
+  .split { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); column-gap: 52px; align-items: start; }
+  .split > h1, .split > h2, .split > .jump, .split > .lead { grid-column: 1 / -1; }
+  .lead, .plain { max-width: 880px; }
+  .figs { grid-column: 1; position: sticky; top: 16px; padding-top: 6px; }
+  .figs img, .figs img.small, .figs img.medium { width: 100%; max-width: 100%; }
+  .text { grid-column: 2; }
+  .pager { max-width: 880px; }
+  .blocks { grid-template-columns: repeat(2, 270px); }
+}
+
 @media (max-width: 600px) {
   h1 { font-size: 36px; gap: 16px; } h1 .n { font-size: 76px; } h2 { font-size: 25px; }
   details > :not(summary) { margin-left: 0; }

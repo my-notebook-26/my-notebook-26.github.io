@@ -9,11 +9,13 @@
 <body class="notes">
 <nav><a href="index.html">All topics</a><a href="celery.html" aria-current=page>Notes</a><a href="celery-questions.html">Questions</a><span>2 of 7</span></nav>
 <main>
-<h1 id="celery"><span class="n">2</span><span>Celery</span></h1>
+<section class="split"><h1 id="celery"><span class="n">2</span><span>Celery</span></h1>
 <p class="jump"><a href="#1-background-task">1. Background task</a> <a href="#2-separate-queues">2. Separate queues</a> <a href="#3-late-acknowledgement">3. Late acknowledgement</a> <a href="#4-retry">4. Retry</a> <a href="#5-scheduled-task">5. Scheduled task</a> <a href="#how-many-tasks-run-at-once">How many tasks run at once</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
 <p class="lead"><strong>Celery is a Python task queue: it runs functions in the background, in separate worker processes.</strong></p>
+<div class="figs"><p><img alt="Celery parts: FastAPI sends a message to Redis and a worker runs it" src="diagrams/celery-overview.svg" /></p>
+</div>
+<div class="text">
 <p>A request should be answered quickly, but translating a file can take minutes. So the API sends a message, and a worker does the slow part.</p>
-<p><img alt="Celery parts: FastAPI sends a message to Redis and a worker runs it" src="diagrams/celery-overview.svg" /></p>
 <ul>
 <li><strong>Producer:</strong> the code that sends the task, here FastAPI.</li>
 <li><strong>Broker:</strong> keeps the task messages until a worker takes them, here <a href="redis.html">Redis</a>.</li>
@@ -21,9 +23,12 @@
 <li><strong>Idempotent:</strong> running the task twice gives the same result as running it once.</li>
 <li><strong>Result backend:</strong> optional storage for return values. The examples keep results in PostgreSQL.</li>
 </ul>
-<h2 id="1-background-task"><span class="n">1</span><span>Background task</span></h2>
+</div></section>
+<section class="split"><h2 id="1-background-task"><span class="n">1</span><span>Background task</span></h2>
 <p class="lead"><strong><code>delay()</code> puts a message in the queue and returns at once; the worker runs the function later.</strong></p>
-<p><img alt="One task: the API answers 202 and the worker does the work" src="diagrams/celery-task.svg" /></p>
+<div class="figs"><p><img alt="One task: the API answers 202 and the worker does the work" src="diagrams/celery-task.svg" /></p>
+</div>
+<div class="text">
 <ul>
 <li>Send an <strong>ID</strong>, not the whole object. The message is JSON, and the worker reads fresh data from the database.</li>
 <li>Save the row <strong>before</strong> calling <code>delay()</code>, or a fast worker may look for a row that does not exist yet.</li>
@@ -61,9 +66,12 @@ def read_translation(job_id: int):
 <p>Start a worker in a second terminal. Celery does not officially support Windows; for testing there, add <code>--pool=solo</code>.</p>
 <pre><code class="language-bash">celery -A tasks.celery_app worker --loglevel=info
 </code></pre>
-<h2 id="2-separate-queues"><span class="n">2</span><span>Separate queues</span></h2>
+</div></section>
+<section class="split"><h2 id="2-separate-queues"><span class="n">2</span><span>Separate queues</span></h2>
 <p class="lead"><strong>Each kind of work gets its own queue and worker, so long tasks cannot block short ones.</strong></p>
-<p><img alt="Two queues: translations and emails each have a worker" src="diagrams/celery-queues.svg" /></p>
+<div class="figs"><p><img alt="Two queues: translations and emails each have a worker" src="diagrams/celery-queues.svg" /></p>
+</div>
+<div class="text">
 <pre><code class="language-python">celery_app.conf.task_default_queue = &quot;default&quot;
 celery_app.conf.task_routes = {             <span class="c"># task name → queue</span>
     &quot;tasks.send_email&quot;: {&quot;queue&quot;: &quot;emails&quot;},
@@ -76,9 +84,12 @@ celery -A tasks.celery_app worker -Q emails -n email@%h
 <li><code>-Q</code> is the queue to listen to. <code>-n</code> is the worker's name, which must be different for each worker on a machine.</li>
 <li>If no worker listens to a queue, it only gets longer, and no error appears.</li>
 </ul>
-<h2 id="3-late-acknowledgement"><span class="n">3</span><span>Late acknowledgement</span></h2>
+</div></section>
+<section class="split"><h2 id="3-late-acknowledgement"><span class="n">3</span><span>Late acknowledgement</span></h2>
 <p class="lead"><strong>With <code>task_acks_late=True</code>, the message is deleted only after the task finishes, so a crashed task is run again.</strong></p>
-<p><img alt="Crash: worker A stops halfway and worker B runs the same message" src="diagrams/celery-crash.svg" /></p>
+<div class="figs"><p><img alt="Crash: worker A stops halfway and worker B runs the same message" src="diagrams/celery-crash.svg" /></p>
+</div>
+<div class="text">
 <ul>
 <li><strong>By default</strong> the ack is sent just before the task runs. If the worker crashes then, the task is lost.</li>
 <li>With late ack, a task can run <strong>twice</strong>, so it must be idempotent: first check if the work is already done.</li>
@@ -100,9 +111,12 @@ def create_invoice(order_id: int):
         return
     save_invoice(order_id)
 </code></pre>
-<h2 id="4-retry"><span class="n">4</span><span>Retry</span></h2>
+</div></section>
+<section class="split"><h2 id="4-retry"><span class="n">4</span><span>Retry</span></h2>
 <p class="lead"><strong>A retry runs the task again after a temporary error, and waits longer each time (exponential backoff).</strong></p>
-<p><img alt="Retry: wait 1 second, then 2 seconds, then succeed or fail" src="diagrams/celery-retry.svg" /></p>
+<div class="figs"><p><img alt="Retry: wait 1 second, then 2 seconds, then succeed or fail" src="diagrams/celery-retry.svg" /></p>
+</div>
+<div class="text">
 <ul>
 <li>Retry only temporary errors: a timeout, a lost connection, "too many requests". Wrong input fails every time.</li>
 <li>Celery makes each wait a little random (<strong>jitter</strong>), so many tasks do not retry at the same second.</li>
@@ -120,9 +134,12 @@ def send_email(address: str, text: str):
     )
     response.raise_for_status()                  <span class="c"># an error status → retry</span>
 </code></pre>
-<h2 id="5-scheduled-task"><span class="n">5</span><span>Scheduled task</span></h2>
+</div></section>
+<section class="split"><h2 id="5-scheduled-task"><span class="n">5</span><span>Scheduled task</span></h2>
 <p class="lead"><strong>Celery beat is a separate process that sends tasks at fixed times; normal workers run them.</strong></p>
-<p><img alt="Beat sends a task at 02:00 and a worker runs it" src="diagrams/celery-beat.svg" /></p>
+<div class="figs"><p><img alt="Beat sends a task at 02:00 and a worker runs it" src="diagrams/celery-beat.svg" /></p>
+</div>
+<div class="text">
 <ul>
 <li>Run <strong>exactly one</strong> beat. With two, every task is sent twice. With none, nothing is sent, and no error appears.</li>
 </ul>
@@ -141,7 +158,8 @@ celery_app.conf.beat_schedule = {
 </code></pre>
 <pre><code class="language-bash">celery -A tasks.celery_app beat --loglevel=info
 </code></pre>
-<h2 id="how-many-tasks-run-at-once">How many tasks run at once</h2>
+</div></section>
+<section class="plain"><h2 id="how-many-tasks-run-at-once">How many tasks run at once</h2>
 <p class="lead"><strong>Concurrency is how many tasks one worker runs at the same time; the pool is how it runs them.</strong></p>
 <div class="table"><table>
 <thead>
@@ -172,14 +190,16 @@ celery_app.conf.beat_schedule = {
 <pre><code class="language-bash">celery -A tasks.celery_app worker --pool=threads --concurrency=8
 </code></pre>
 <p><strong>Time limits</strong> stop a task that runs too long. They work with <code>prefork</code>, but not with <code>threads</code>.</p>
-<h2 id="when-not-to-use-it">When not to use it</h2>
+</section>
+<section class="plain"><h2 id="when-not-to-use-it">When not to use it</h2>
 <ul>
 <li>The work takes milliseconds: do it in the request.</li>
 <li>Losing the job is acceptable: FastAPI <code>BackgroundTasks</code> is enough.</li>
 <li>The user needs the answer in the same response.</li>
 <li>One script runs once a night: cron is enough.</li>
 </ul>
-<h2 id="common-mistakes">Common mistakes</h2>
+</section>
+<section class="plain"><h2 id="common-mistakes">Common mistakes</h2>
 <div class="table"><table>
 <thead>
 <tr>
@@ -225,7 +245,7 @@ celery_app.conf.beat_schedule = {
 <td>restart the workers after each release</td>
 </tr>
 </tbody>
-</table></div>
+</table></div></section>
 <nav class="pager" aria-label="Previous and next topic"><a class="prev" href="redis.html">← Redis</a><a class="next" href="docker.html">Docker →</a></nav>
 </main>
 </body>

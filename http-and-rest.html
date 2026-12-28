@@ -9,10 +9,12 @@
 <body class="notes">
 <nav><a href="index.html">All topics</a><a href="http-and-rest.html" aria-current=page>Notes</a><a href="http-and-rest-questions.html">Questions</a><span>5 of 7</span></nav>
 <main>
-<h1 id="http-and-rest"><span class="n">5</span><span>HTTP and <em>REST</em></span></h1>
+<section class="split"><h1 id="http-and-rest"><span class="n">5</span><span>HTTP and <em>REST</em></span></h1>
 <p class="jump"><a href="#1-resources-and-urls">1. Resources and URLs</a> <a href="#2-methods-and-safe-retries">2. Methods and safe retries</a> <a href="#3-status-codes">3. Status codes</a> <a href="#4-lists-pages-filters-sorting">4. Lists: pages, filters, sorting</a> <a href="#5-long-jobs">5. Long jobs</a> <a href="#6-http-caching">6. HTTP caching</a> <a href="#7-cors">7. CORS</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
 <p class="lead"><strong>HTTP is the protocol between client and server: the client sends a request, the server sends back one response. REST is a style of API design on top of it: URLs name the data, and HTTP methods say what to do with it.</strong></p>
-<p><img alt="A real request in Chrome's Network panel" src="diagrams/http-and-rest-request.png" /></p>
+<div class="figs"><p><img alt="A real request in Chrome's Network panel" src="diagrams/http-and-rest-request.png" /></p>
+</div>
+<div class="text">
 <ul>
 <li><strong>First line:</strong> method and path in the request, status code in the response. Chrome shows them under General.</li>
 <li><strong>Headers:</strong> facts about the message. <code>Authorization</code> says who is asking, <code>Content-Type</code> says the format of the body.</li>
@@ -20,9 +22,12 @@
 <li><strong>Stateless:</strong> the server does not remember earlier requests, so every request carries the login token. Any server can answer it.</li>
 <li><strong>HTTPS</strong> is HTTP inside an encrypted connection (<strong>TLS</strong>).</li>
 </ul>
-<h2 id="1-resources-and-urls"><span class="n">1</span><span>Resources and URLs</span></h2>
+</div></section>
+<section class="split"><h2 id="1-resources-and-urls"><span class="n">1</span><span>Resources and URLs</span></h2>
 <p class="lead"><strong>A resource is a thing the API works with, such as a project. The URL names it with a plural noun, and the method is the verb.</strong></p>
-<p><img alt="The parts of an API URL" src="diagrams/http-and-rest-url.svg" /></p>
+<div class="figs"><p><img alt="The parts of an API URL" src="diagrams/http-and-rest-url.svg" /></p>
+</div>
+<div class="text">
 <div class="table"><table>
 <thead>
 <tr>
@@ -101,14 +106,17 @@ def get_project(project_id: int):
     return projects[project_id]
 </code></pre>
 <p><strong>Version:</strong> <code>/v1</code> lets old clients keep working. Adding a field is safe; renaming or removing one needs <code>/v2</code>.</p>
-<h2 id="2-methods-and-safe-retries"><span class="n">2</span><span>Methods and safe retries</span></h2>
+</div></section>
+<section class="split"><h2 id="2-methods-and-safe-retries"><span class="n">2</span><span>Methods and safe retries</span></h2>
 <p class="lead"><strong>A method is idempotent if sending the same request twice leaves the server in the same state as sending it once.</strong></p>
+<div class="figs"><p><img alt="Idempotency key: the retry gets the first answer again" src="diagrams/http-and-rest-idempotency.svg" /></p>
+</div>
+<div class="text">
 <ul>
 <li><strong>Idempotent:</strong> <code>GET</code>, <code>PUT</code> and <code>DELETE</code>. They are safe to send again.</li>
 <li><strong>Not idempotent:</strong> <code>POST</code> creates a second row. <code>PATCH</code> is not guaranteed: "add 1" is different each time.</li>
 </ul>
 <p>If the answer to a <code>POST</code> gets lost, the client cannot know whether it worked. So it sends an <strong>idempotency key</strong>: a random ID that stays the same on every retry.</p>
-<p><img alt="Idempotency key: the retry gets the first answer again" src="diagrams/http-and-rest-idempotency.svg" /></p>
 <pre><code class="language-python">jobs_by_key: dict[str, dict] = {}   <span class="c"># in a real app: a table with a unique key</span>
 
 @app.post(&quot;/projects/{project_id}/translate&quot;, status_code=202)
@@ -122,18 +130,24 @@ def translate(project_id: int, idempotency_key: Annotated[str, Header()]):
         raise HTTPException(422, &quot;This key was used for another project&quot;)
     return job                                <span class="c"># a retry gets the first job again</span>
 </code></pre>
-<h2 id="3-status-codes"><span class="n">3</span><span>Status codes</span></h2>
+</div></section>
+<section class="split"><h2 id="3-status-codes"><span class="n">3</span><span>Status codes</span></h2>
 <p class="lead"><strong>The status code tells the client the result without reading the body: 2xx worked, 3xx look elsewhere, 4xx the client must change something, 5xx the server failed.</strong></p>
-<p><img alt="Which error code to send" src="diagrams/http-and-rest-status.svg" /></p>
+<div class="figs"><p><img alt="Which error code to send" src="diagrams/http-and-rest-status.svg" /></p>
+</div>
+<div class="text">
 <ul>
 <li><strong><code>429</code>:</strong> too many requests. <code>Retry-After</code> says how long to wait.</li>
 <li><strong><code>502</code>, <code>503</code>:</strong> the proxy got a bad answer from the app; the app is overloaded or in maintenance.</li>
 <li>FastAPI sends <code>422</code> for wrong data. Many other APIs use <code>400</code>.</li>
 <li>Use one error format everywhere, such as FastAPI's <code>{"detail": "…"}</code>, and never show a stack trace or SQL.</li>
 </ul>
-<h2 id="4-lists-pages-filters-sorting"><span class="n">4</span><span>Lists: pages, filters, sorting</span></h2>
+</div></section>
+<section class="split"><h2 id="4-lists-pages-filters-sorting"><span class="n">4</span><span>Lists: pages, filters, sorting</span></h2>
 <p class="lead"><strong>Pagination returns a list in parts, so one request never loads the whole table.</strong></p>
-<p><img alt="Offset pagination repeats a row when a new one is added; a cursor does not" src="diagrams/http-and-rest-pagination.svg" /></p>
+<div class="figs"><p><img alt="Offset pagination repeats a row when a new one is added; a cursor does not" src="diagrams/http-and-rest-pagination.svg" /></p>
+</div>
+<div class="text">
 <ul>
 <li><strong>Offset</strong> (<code>?page=2</code>) allows page numbers, but deep pages are slow.</li>
 <li><strong>Cursor</strong> (<code>?after=40</code>) stays fast, but cannot jump to page 9. Good for endless scrolling.</li>
@@ -150,17 +164,23 @@ def list_projects(
     return {&quot;data&quot;: page, &quot;next&quot;: page[-1][&quot;id&quot;] if len(rows) &gt; limit else None}
 </code></pre>
 <p>An empty list is <code>200</code> with <code>[]</code>, not <code>404</code>.</p>
-<h2 id="5-long-jobs"><span class="n">5</span><span>Long jobs</span></h2>
+</div></section>
+<section class="split"><h2 id="5-long-jobs"><span class="n">5</span><span>Long jobs</span></h2>
 <p class="lead"><strong>If the work takes longer than a few seconds, answer <code>202 Accepted</code> with a job ID and do the work in a background worker.</strong></p>
-<p><img alt="Long job: 202 first, then the client asks for the status or gets a webhook" src="diagrams/http-and-rest-long-job.svg" /></p>
+<div class="figs"><p><img alt="Long job: 202 first, then the client asks for the status or gets a webhook" src="diagrams/http-and-rest-long-job.svg" /></p>
+</div>
+<div class="text">
 <ul>
 <li><strong>Polling:</strong> the client asks again every few seconds.</li>
 <li><strong>Webhook:</strong> the server calls the client's own URL when the job is done.</li>
 <li><strong>SSE</strong> (Server-Sent Events): one response stays open, and the server keeps sending updates.</li>
 </ul>
-<h2 id="6-http-caching"><span class="n">6</span><span>HTTP caching</span></h2>
+</div></section>
+<section class="split"><h2 id="6-http-caching"><span class="n">6</span><span>HTTP caching</span></h2>
 <p class="lead"><strong>An ETag is a version tag for a response. The client sends it back, and the server answers <code>304 Not Modified</code> without a body if nothing changed.</strong></p>
-<p><img alt="ETag: the second request gets 304 and no body" src="diagrams/http-and-rest-etag.svg" /></p>
+<div class="figs"><p><img alt="ETag: the second request gets 304 and no body" src="diagrams/http-and-rest-etag.svg" /></p>
+</div>
+<div class="text">
 <p><code>Cache-Control</code> sets the rule: <code>max-age=60</code> reuse for 60 seconds, <code>no-cache</code> ask the server before each use, <code>no-store</code> never save.</p>
 <pre><code class="language-python">@app.get(&quot;/projects/{project_id}/report&quot;)
 def get_report(project_id: int,
@@ -172,9 +192,12 @@ def get_report(project_id: int,
         return Response(status_code=304, headers=headers)     <span class="c"># no body is sent</span>
     return Response(text, media_type=&quot;text/plain&quot;, headers=headers)
 </code></pre>
-<h2 id="7-cors"><span class="n">7</span><span>CORS</span></h2>
+</div></section>
+<section class="split"><h2 id="7-cors"><span class="n">7</span><span>CORS</span></h2>
 <p class="lead"><strong>By default, a browser does not let a page read answers from another origin (scheme + host + port). CORS is the set of headers with which the API allows it.</strong></p>
-<p><img alt="CORS: the browser asks with OPTIONS before the real request" src="diagrams/http-and-rest-cors.svg" /></p>
+<div class="figs"><p><img alt="CORS: the browser asks with OPTIONS before the real request" src="diagrams/http-and-rest-cors.svg" /></p>
+</div>
+<div class="text">
 <p>The browser asks first (<strong>preflight</strong>) for <code>PUT</code>, <code>PATCH</code> or <code>DELETE</code>, a JSON body, or an <code>Authorization</code> header.</p>
 <pre><code class="language-python">app.add_middleware(
     CORSMiddleware,
@@ -184,13 +207,15 @@ def get_report(project_id: int,
 )
 </code></pre>
 <p>Only browsers check CORS. <code>curl</code>, Postman and other servers ignore it, so it does not replace a login.</p>
-<h2 id="when-not-to-use-it">When not to use it</h2>
+</div></section>
+<section class="plain"><h2 id="when-not-to-use-it">When not to use it</h2>
 <ul>
 <li>Both sides must send at any time, such as chat: use WebSocket.</li>
 <li>Many fast calls between your own services: use gRPC.</li>
 <li>Clients need very different fields in one request: use GraphQL.</li>
 </ul>
-<h2 id="common-mistakes">Common mistakes</h2>
+</section>
+<section class="plain"><h2 id="common-mistakes">Common mistakes</h2>
 <div class="table"><table>
 <thead>
 <tr>
@@ -221,7 +246,7 @@ def get_report(project_id: int,
 <td><code>response_model</code></td>
 </tr>
 </tbody>
-</table></div>
+</table></div></section>
 <nav class="pager" aria-label="Previous and next topic"><a class="prev" href="postgresql.html">← PostgreSQL</a><a class="next" href="fastapi-request-flow.html">FastAPI request flow →</a></nav>
 </main>
 </body>
