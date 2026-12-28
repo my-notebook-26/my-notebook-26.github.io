@@ -102,19 +102,31 @@ def check_login(email, password):
 <div class="figs"><p><img alt="The client gets a signed JWT from the login server and sends it with every request; the API checks it without a lookup" src="diagrams/authentication-and-authorization-jwt.svg" /></p>
 </div>
 <div class="text">
-<pre><code class="language-text">eyJhbGciOiJSUzI1NiJ9  .  eyJzdWIiOiI0MiIsImlzcyI6…  .  qU8vR1x…
+<pre><code class="language-text">eyJhbGciOiJSUzI1NiJ9 . eyJzdWIiOiI0MiIsImlzcyI6… . qU8vR1x…
+       header                payload             signature
 
-header      {&quot;alg&quot;: &quot;RS256&quot;}
-payload     {&quot;sub&quot;: &quot;42&quot;, &quot;iss&quot;: &quot;https://login.example.com&quot;,
-             &quot;aud&quot;: &quot;projects-api&quot;, &quot;exp&quot;: 1798300000}
-signature   made from both with the private key
+header     {&quot;alg&quot;: &quot;RS256&quot;}               → how it was signed
+payload    {&quot;sub&quot;: &quot;42&quot;,                  → who
+            &quot;iss&quot;: &quot;https://login.example.com&quot;,
+            &quot;aud&quot;: &quot;projects-api&quot;,        → for which API
+            &quot;exp&quot;: 1798300000}            → until when
+signature  made from both with the private key → the proof
 </code></pre>
 <ul>
+<li><strong>Three parts, joined by dots.</strong> The header and the payload are JSON written as <strong>Base64url</strong> text. Anyone can turn that text back into the JSON above, without a key.</li>
 <li><strong>The payload is not encrypted.</strong> Everyone who has the token can read it, so it must not contain secrets.</li>
-<li><strong>How the check works:</strong> the API makes the signature again from header and payload and compares it with the one in the token. Change one letter, such as <code>"role": "admin"</code>, and they no longer match: <code>401</code>.</li>
 <li><strong>Claims</strong> are the fields: <code>sub</code> (the user), <code>iss</code> (who created it), <code>aud</code> (for which API), <code>exp</code> (when it expires).</li>
 <li><strong>HS256</strong> uses one shared secret to sign and to check. <strong>RS256</strong> signs with a private key and checks with a public key, so other services can check tokens but not create them.</li>
 </ul>
+<p>How the API checks a token on every request:</p>
+<pre><code class="language-text">Authorization: Bearer &lt;token&gt;
+  1. split at the dots
+  2. sign header + payload again, compare with the signature
+       different → 401   (someone changed it, e.g. &quot;role&quot;: &quot;admin&quot;)
+  3. exp passed? iss and aud as expected?   no → 401
+  4. read &quot;sub&quot; → user 42
+</code></pre>
+<p>Only the private key can make a matching signature, so a changed token always fails step 2.</p>
 <pre><code class="language-python">claims = jwt.decode(
     token,
     public_key,
@@ -130,6 +142,7 @@ signature   made from both with the private key
 <div class="figs"><p><img class="medium" src="diagrams/authentication-and-authorization-refresh.svg" alt="After a 401 the client sends the refresh token and gets two new tokens"></p>
 </div>
 <div class="text">
+<p>Why two tokens: the API checks a JWT without a lookup, so it cannot cancel one. A stolen access token works until <code>exp</code>, so it lives only minutes. The login server keeps a record of each refresh token, so a refresh token can be cancelled (logout).</p>
 <ul>
 <li><strong>Rotation:</strong> each refresh token works once. If an old one comes again, it was probably stolen, so all tokens of that login are cancelled.</li>
 <li><strong>Cancelling a JWT early</strong> needs a lookup again: a <strong>denylist</strong> of token IDs (<code>jti</code>) in Redis, or a check of the user in the database.</li>
