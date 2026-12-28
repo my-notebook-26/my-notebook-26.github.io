@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" role="img" aria-labelledby="authentication-and-authorization-jwt-title authentication-and-authorization-jwt-desc">
+  <title id="authentication-and-authorization-jwt-title">JWT between client and server</title>
+  <desc id="authentication-and-authorization-jwt-desc">The client logs in at the login server and gets a signed JWT. It sends the JWT with every request. The API checks the signature with the public key and the claims exp, iss and aud, without a database lookup, and answers with data or 401.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+  </style>
+  <defs>
+    <marker id="authentication-and-authorization-jwt-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="760" height="470"/>
+  <rect class="box" x="20" y="45" width="150" height="340"/>
+  <text class="name" x="95" y="202">Client</text>
+  <text class="sub" x="95" y="221">keeps the token,</text>
+  <text class="sub" x="95" y="238">sends it every time</text>
+  <rect class="box" x="520" y="45" width="220" height="130"/>
+  <text class="name" x="630" y="88">Login server</text>
+  <text class="sub" x="630" y="107">checks the password,</text>
+  <text class="sub" x="630" y="124">signs the JWT with</text>
+  <text class="sub" x="630" y="141">its private key</text>
+  <rect class="box key" x="520" y="240" width="220" height="145"/>
+  <text class="name" x="630" y="290.5">API</text>
+  <text class="sub" x="630" y="309.5">checks the signature with</text>
+  <text class="sub" x="630" y="326.5">the public key, plus exp,</text>
+  <text class="sub" x="630" y="343.5">iss and aud: no lookup</text>
+  <polyline class="line" points="170,85 520,85" marker-end="url(#authentication-and-authorization-jwt-arrow)"/>
+  <text class="label mid" x="345" y="77">1. email + password</text>
+  <polyline class="line" points="520,140 170,140" marker-end="url(#authentication-and-authorization-jwt-arrow)"/>
+  <text class="label mid" x="345" y="132">2. signed JWT (access token)</text>
+  <polyline class="line" points="170,280 520,280" marker-end="url(#authentication-and-authorization-jwt-arrow)"/>
+  <text class="label mid" x="345" y="272">3. request + Authorization: Bearer &lt;JWT&gt;</text>
+  <polyline class="line" points="520,350 170,350" marker-end="url(#authentication-and-authorization-jwt-arrow)"/>
+  <text class="label mid" x="345" y="342">4. 200 + data, or 401 if a check fails</text>
+  <text class="label mid" x="380" y="425">Steps 3 and 4 repeat for every request until the token expires (exp).</text>
+  <text class="caption" x="380" y="452">Fig. 2.  The login server signs the JWT once. The API only checks it, on every request.</text>
+</svg>

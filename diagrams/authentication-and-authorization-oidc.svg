@@ -45,5 +45,5 @@
   <text class="label mid" x="365" y="227">5. ID token + access token</text>
   <polyline class="line" points="170,338 560,338" marker-end="url(#authentication-and-authorization-oidc-arrow)"/>
   <text class="label mid" x="365" y="330">6. request + access token</text>
-  <text class="caption" x="380" y="412">Fig. 3.  Authorization code flow with PKCE.</text>
+  <text class="caption" x="380" y="412">Fig. 4.  Authorization code flow with PKCE.</text>
 </svg>

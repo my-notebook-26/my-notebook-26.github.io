@@ -43,5 +43,5 @@
   <text class="label mid" x="272" y="175">4. new access + new refresh token</text>
   <polyline class="line" points="125,248 420,248" marker-end="url(#authentication-and-authorization-refresh-arrow)"/>
   <text class="label mid" x="272" y="240">5. same request + new access token</text>
-  <text class="caption" x="280" y="312">Fig. 2.  The user notices nothing.</text>
+  <text class="caption" x="280" y="312">Fig. 3.  The user notices nothing.</text>
 </svg>

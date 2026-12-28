@@ -17,6 +17,7 @@
 <ul>
 <li><strong>TTL (time to live):</strong> seconds until Redis deletes a key by itself.</li>
 <li><strong>Atomic:</strong> Redis runs one command at a time, so no other command can interrupt it halfway.</li>
+<li><strong>Why it is fast:</strong> the data is in RAM, one thread runs the commands (no locks, no switching between threads), and each data type is built for its job.</li>
 </ul>
 <div class="table"><table>
 <thead>

@@ -94,6 +94,7 @@ def check_login(email, password):
 <p>A session is the simpler choice for a normal web app.</p>
 <h2 id="3-jwt"><span class="n">3</span><span>JWT</span></h2>
 <p class="lead"><strong>A JWT (JSON Web Token) is signed JSON: the API can see who created it and that nobody changed it.</strong></p>
+<p><img alt="The client gets a signed JWT from the login server and sends it with every request; the API checks it without a lookup" src="diagrams/authentication-and-authorization-jwt.svg" /></p>
 <pre><code class="language-text">eyJhbGciOiJSUzI1NiJ9  .  eyJzdWIiOiI0MiIsImlzcyI6…  .  qU8vR1x…
 
 header      {&quot;alg&quot;: &quot;RS256&quot;}
@@ -103,6 +104,7 @@ signature   made from both with the private key
 </code></pre>
 <ul>
 <li><strong>The payload is not encrypted.</strong> Everyone who has the token can read it, so it must not contain secrets.</li>
+<li><strong>How the check works:</strong> the API makes the signature again from header and payload and compares it with the one in the token. Change one letter, such as <code>"role": "admin"</code>, and they no longer match: <code>401</code>.</li>
 <li><strong>Claims</strong> are the fields: <code>sub</code> (the user), <code>iss</code> (who created it), <code>aud</code> (for which API), <code>exp</code> (when it expires).</li>
 <li><strong>HS256</strong> uses one shared secret to sign and to check. <strong>RS256</strong> signs with a private key and checks with a public key, so other services can check tokens but not create them.</li>
 </ul>
