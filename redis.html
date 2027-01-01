@@ -23,7 +23,9 @@
 <li><strong>Cache hit / miss:</strong> hit = the copy is in Redis; miss = it is not, so the database is read.</li>
 <li><strong>TTL (time to live):</strong> seconds until Redis deletes a key by itself.</li>
 <li><strong>Atomic:</strong> a command finishes without another command interrupting it halfway, so <code>INCR</code> safely adds 1 to a shared counter even when many users send requests at once.</li>
-<li><strong>Pipeline:</strong> several commands sent in one network trip instead of one trip each.</li>
+<li><strong>Pipeline:</strong> several commands sent in one network trip instead of one trip each. In redis-py, <code>pipeline()</code> also runs them as one transaction by default, so no other command runs in between.</li>
+<li><strong>Acknowledge (ack):</strong> the worker says the job is finished.</li>
+<li><strong>Visibility timeout:</strong> how long Celery waits for the ack before another worker gets the job (Redis itself has no acks). Celery's default is 1 hour.</li>
 <li><strong>Why it is fast:</strong> the data is in RAM, one thread runs the commands (no locks, no switching between threads; Redis 6+ also uses extra threads for network I/O), and each data type is built for its job.</li>
 </ul>
 <div class="table"><table>
@@ -78,8 +80,9 @@ from fastapi import FastAPI, HTTPException
 app = FastAPI()
 r = redis.Redis(host=&quot;localhost&quot;, port=6379, decode_responses=True)
 
-<span class="c"># load_project, save_project_name, already_translated, run_translation and do_work</span>
-<span class="c"># are illustrative helpers: replace them with your own code</span>
+<span class="c"># Illustrative helpers, replace them with your own code:</span>
+<span class="c"># load_project, save_project_name, already_translated,</span>
+<span class="c"># run_translation, do_work</span>
 </code></pre>
 <pre><code class="language-python">@app.get(&quot;/projects/{project_id}&quot;)
 def get_project(project_id: int):
@@ -101,6 +104,7 @@ def get_project(project_id: int):
 def rename_project(project_id: int, name: str):
     save_project_name(project_id, name)         <span class="c"># update the database first</span>
     r.delete(f&quot;project:{project_id}&quot;)           <span class="c"># then delete the old copy</span>
+    <span class="c"># a rare race can re-cache the old value; the TTL ends it</span>
     return {&quot;status&quot;: &quot;saved&quot;}
 </code></pre>
 </div></section>
@@ -125,8 +129,6 @@ def rename_project(project_id: int, name: str):
 </div>
 <div class="text">
 <ul>
-<li><strong>Acknowledge (ack):</strong> the worker says the job is finished.</li>
-<li><strong>Visibility timeout:</strong> how long Celery waits for the ack before another worker gets the job (Redis itself has no acks). Celery's default is 1 hour.</li>
 <li><strong>Why ack late (<code>task_acks_late=True</code>):</strong> the ack is sent only after the task finishes, so the job of a crashed worker goes to another worker instead of being lost.</li>
 </ul>
 <pre><code class="language-python">from celery import Celery
@@ -202,7 +204,7 @@ def logout(session_id: str):
 </tbody>
 </table></div>
 <ul>
-<li>Redis answers <code>OK</code> (got the lock) or <code>(nil)</code> (another worker has it).</li>
+<li>Redis answers <code>OK</code> (got the lock) or <code>(nil)</code> (another worker has it). In Python, <code>r.set</code> returns <code>True</code> or <code>None</code>.</li>
 <li>It must be one command. If a worker checked first and saved second, two workers could both see "free".</li>
 <li>If the work takes longer than 30 seconds, a second worker can start. For work that must never run twice, add a unique constraint in the database.</li>
 <li><strong>Lua:</strong> a small script Redis runs as one step, so no other command can run in the middle. Below, it deletes the lock only if the token is still ours.</li>

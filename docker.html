@@ -11,16 +11,20 @@
 <main>
 <section class="split"><h1 id="docker"><span class="n">3</span> <span>Docker</span></h1>
 <p class="jump"><a href="#1-layers-and-cache">1. Layers and cache</a> <a href="#2-two-stage-build">2. Two-stage build</a> <a href="#3-volume">3. Volume</a> <a href="#4-network-and-ports">4. Network and ports</a> <a href="#5-docker-compose">5. Docker Compose</a> <a href="#finding-a-problem">Finding a problem</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
+<p class="meta">Level: Beginner (the two-stage build is the most advanced part) · Documented for: Docker Engine with Compose v2 (<code>docker compose</code>), python:3.11-slim, redis:7 · Last checked: 2027-01-01<br>Sources: <a href="https://docs.docker.com/reference/dockerfile/">Dockerfile reference</a>, <a href="https://docs.docker.com/engine/storage/volumes/">Volumes</a>, <a href="https://docs.docker.com/reference/compose-file/">Compose file reference</a>, <a href="https://docs.docker.com/build/building/multi-platform/">Multi-platform builds</a> (official docs)</p>
 <p class="lead"><strong>Docker packs an app with everything it needs into an image, and runs that image as a container: an isolated process.</strong></p>
 <div class="figs"><p><img alt="A Dockerfile becomes an image, and the image starts containers" src="diagrams/docker-overview.svg" /></p>
 </div>
 <div class="text">
-<p>The same image runs the same way on a laptop and on a server, because Python, the libraries and the system packages are inside it.</p>
+<p>The same image runs the same way on a laptop and on a server, because Python, the libraries and the system packages are inside it. Only the CPU type (amd64 or arm64) must match, or the image must be built for both.</p>
+<p><strong>Key terms</strong></p>
 <ul>
 <li><strong>Image:</strong> the read-only result of the build. <strong>Container:</strong> a running process started from it.</li>
 <li><strong>Registry:</strong> a server that stores images, such as Docker Hub.</li>
 <li><strong>Container or virtual machine:</strong> containers share the <strong>kernel</strong> (the core of the operating system) of the host. A virtual machine brings its own full operating system, so it is larger and starts more slowly.</li>
 <li><strong>Namespaces</strong> limit what a process can see. <strong>Cgroups</strong> limit how much CPU and memory it can use.</li>
+<li><strong>Layer:</strong> the saved result of one Dockerfile step. Unchanged layers are reused from the cache.</li>
+<li><strong>Tag:</strong> the name and version of an image, such as <code>myapp:1.0</code>.</li>
 </ul>
 </div></section>
 <section class="split"><h2 id="1-layers-and-cache"><span class="n">1</span> <span>Layers and cache</span></h2>
@@ -109,9 +113,9 @@ EXPOSE 8008
 CMD [&quot;uvicorn&quot;, &quot;main:app&quot;, &quot;--host&quot;, &quot;0.0.0.0&quot;, &quot;--port&quot;, &quot;8008&quot;]
 </code></pre>
 <ul>
-<li>Tested with a small FastAPI app: 515 MB with the compiler inside, 292 MB with two stages.</li>
+<li>Example (one small FastAPI app): 515 MB with the compiler inside, 292 MB with two stages.</li>
 <li>If no package needs a compiler, one stage on a slim image is enough.</li>
-<li><code>USER appuser</code> runs the app without administrator (root) rights.</li>
+<li><code>USER appuser</code> runs the app without administrator (root) rights. Files copied before it belong to root, so the app can read but not change them; use <code>COPY --chown=appuser</code> if it must write.</li>
 <li><code>PYTHONUNBUFFERED=1</code> makes Python logs appear at once.</li>
 </ul>
 </div></section>
@@ -146,7 +150,7 @@ docker run -d --name cache -v redis-data:/data redis:7
 </tr>
 </tbody>
 </table></div>
-<p><code>docker compose down</code> keeps named volumes. <code>docker compose down -v</code> <strong>deletes them and their data</strong>.</p>
+<p><code>-v redis-data:/data</code> creates the volume if it does not exist yet. <code>docker compose down</code> keeps named volumes. <code>docker compose down -v</code> <strong>deletes them and their data</strong>.</p>
 </div></section>
 <section class="split"><h2 id="4-network-and-ports"><span class="n">4</span> <span>Network and ports</span></h2>
 <p class="lead"><strong>Containers on the same network reach each other by name; a published port lets the outside world in.</strong></p>
@@ -190,7 +194,8 @@ docker run -d --name api --network backend -p 8008:8008 myapp:1.0
         condition: service_healthy
 
   worker:
-    image: myapp:1.0
+    image: myapp:1.0     <span class="c"># built by the api service</span>
+    pull_policy: never   <span class="c"># do not look in a registry</span>
     command: celery -A tasks.celery_app worker
     env_file: .env
     depends_on:

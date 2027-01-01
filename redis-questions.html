@@ -85,7 +85,7 @@
 <summary><span class="n">7</span> <span>What happens when Redis runs out of memory?</span></summary>
 <p><strong>When the <code>maxmemory</code> limit is reached, the eviction policy decides whether Redis refuses writes or deletes keys.</strong></p>
 <ul>
-<li><code>noeviction</code> (default): new writes fail with an error, but reads still work.</li>
+<li><code>noeviction</code> (default): new writes fail with an error, but reads still work. This only matters once <code>maxmemory</code> is set; by default there is no limit.</li>
 <li><code>allkeys-lru</code>: deletes the least recently used keys. A good choice for a cache.</li>
 <li><code>volatile-lru</code>: does the same, but only for keys that have a TTL.</li>
 <li>For a job queue, use <code>noeviction</code>, or waiting jobs could be deleted.</li>
@@ -152,7 +152,7 @@
 <ul>
 <li>A counter in Python memory fails, because each process would have its own count.</li>
 <li><code>INCR</code> is atomic, so two requests cannot get the same number.</li>
-<li><code>EXPIRE … NX</code> sets the TTL only once, so later requests do not extend the window.</li>
+<li><code>EXPIRE … NX</code> (Redis 7.0+) sets the TTL only once, so later requests do not extend the window.</li>
 <li>Above 20, return HTTP <code>429 Too Many Requests</code>.</li>
 <li>Weak point: a user can send 20 requests at the end of one window and 20 at the start of the next. A sliding window avoids this.</li>
 </ul>
