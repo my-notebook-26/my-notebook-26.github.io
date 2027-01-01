@@ -9,17 +9,22 @@
 <body class="notes">
 <nav><a href="index.html">All topics</a><a href="redis.html" aria-current=page>Notes</a><a href="redis-questions.html">Questions</a><span>1 of 7</span></nav>
 <main>
-<section class="split"><h1 id="redis"><span class="n">1</span><span>Redis</span></h1>
+<section class="split"><h1 id="redis"><span class="n">1</span> <span>Redis</span></h1>
 <p class="jump"><a href="#1-cache">1. Cache</a> <a href="#2-rate-limit">2. Rate limit</a> <a href="#3-job-queue">3. Job queue</a> <a href="#4-session">4. Session</a> <a href="#5-lock">5. Lock</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
+<p class="meta">Level: Intermediate (the Lock section is the hardest) · Documented for: Redis 7.0+, Python 3.10+, Celery 5 · Last checked: 2027-01-01<br>Sources: <a href="https://redis.io/docs/latest/commands/">Redis commands</a>, <a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis eviction</a>, <a href="https://docs.celeryq.dev/en/stable/getting-started/backends-and-brokers/redis.html">Celery: Using Redis</a> (official docs)</p>
 <p class="lead"><strong>Redis is an in-memory key-value database (NoSQL). Its data stays in RAM, so reads and writes often take less than a millisecond.</strong></p>
 <div class="figs"><p><img alt="Redis beside the database: FastAPI and the worker use both" src="diagrams/redis-overview.svg" /></p>
 </div>
 <div class="text">
 <p>It runs beside the main database. PostgreSQL keeps the permanent data, often on a separate server such as <strong>AWS RDS</strong>. The app connects to it over the network, with the URL from the env file. Redis keeps data that is temporary or can be rebuilt.</p>
+<p><strong>Key terms</strong></p>
 <ul>
+<li><strong>NoSQL, key-value:</strong> no tables or SQL; each value is stored under a unique name (the key), like a Python dictionary.</li>
+<li><strong>Cache hit / miss:</strong> hit = the copy is in Redis; miss = it is not, so the database is read.</li>
 <li><strong>TTL (time to live):</strong> seconds until Redis deletes a key by itself.</li>
-<li><strong>Atomic:</strong> Redis runs one command at a time, so no other command can interrupt it halfway.</li>
-<li><strong>Why it is fast:</strong> the data is in RAM, one thread runs the commands (no locks, no switching between threads), and each data type is built for its job.</li>
+<li><strong>Atomic:</strong> a command finishes without another command interrupting it halfway, so <code>INCR</code> safely adds 1 to a shared counter even when many users send requests at once.</li>
+<li><strong>Pipeline:</strong> several commands sent in one network trip instead of one trip each.</li>
+<li><strong>Why it is fast:</strong> the data is in RAM, one thread runs the commands (no locks, no switching between threads; Redis 6+ also uses extra threads for network I/O), and each data type is built for its job.</li>
 </ul>
 <div class="table"><table>
 <thead>
@@ -58,7 +63,7 @@
 </tbody>
 </table></div>
 </div></section>
-<section class="split"><h2 id="1-cache"><span class="n">1</span><span>Cache</span></h2>
+<section class="split"><h2 id="1-cache"><span class="n">1</span> <span>Cache</span></h2>
 <p class="lead"><strong>Cache-aside: read Redis first; on a miss, read the database and save a copy with a TTL.</strong></p>
 <div class="figs"><p><img alt="Cache-aside: check Redis, read the database on a miss, save a copy" src="diagrams/redis-cache-aside.svg" /></p>
 </div>
@@ -68,11 +73,13 @@
 import secrets
 
 import redis
-from celery import Celery
 from fastapi import FastAPI, HTTPException
 
 app = FastAPI()
 r = redis.Redis(host=&quot;localhost&quot;, port=6379, decode_responses=True)
+
+<span class="c"># load_project, save_project_name, already_translated, run_translation and do_work</span>
+<span class="c"># are illustrative helpers: replace them with your own code</span>
 </code></pre>
 <pre><code class="language-python">@app.get(&quot;/projects/{project_id}&quot;)
 def get_project(project_id: int):
@@ -97,7 +104,7 @@ def rename_project(project_id: int, name: str):
     return {&quot;status&quot;: &quot;saved&quot;}
 </code></pre>
 </div></section>
-<section class="split"><h2 id="2-rate-limit"><span class="n">2</span><span>Rate limit</span></h2>
+<section class="split"><h2 id="2-rate-limit"><span class="n">2</span> <span>Rate limit</span></h2>
 <p class="lead"><strong>Fixed window: count each user's requests with <code>INCR</code>, and let the counter expire after 60 seconds.</strong></p>
 <div class="figs"><p><img alt="Rate limit: add one to a counter, refuse above 20" src="diagrams/redis-rate-limit.svg" /></p>
 </div>
@@ -112,16 +119,19 @@ def rename_project(project_id: int, name: str):
         raise HTTPException(429, &quot;Too many requests&quot;)
 </code></pre>
 </div></section>
-<section class="split"><h2 id="3-job-queue"><span class="n">3</span><span>Job queue</span></h2>
+<section class="split"><h2 id="3-job-queue"><span class="n">3</span> <span>Job queue</span></h2>
 <p class="lead"><strong>The API adds a message to a Redis list and answers at once; a separate worker does the slow work.</strong></p>
 <div class="figs"><p><img alt="Job queue: the API pushes a message and a worker takes it" src="diagrams/redis-job-queue.svg" /></p>
 </div>
 <div class="text">
 <ul>
 <li><strong>Acknowledge (ack):</strong> the worker says the job is finished.</li>
-<li><strong>Visibility timeout:</strong> how long Redis waits for the ack before another worker gets the job. Celery's default is 1 hour.</li>
+<li><strong>Visibility timeout:</strong> how long Celery waits for the ack before another worker gets the job (Redis itself has no acks). Celery's default is 1 hour.</li>
+<li><strong>Why ack late (<code>task_acks_late=True</code>):</strong> the ack is sent only after the task finishes, so the job of a crashed worker goes to another worker instead of being lost.</li>
 </ul>
-<pre><code class="language-python">celery_app = Celery(&quot;app&quot;, broker=&quot;redis://localhost:6379/0&quot;)
+<pre><code class="language-python">from celery import Celery
+
+celery_app = Celery(&quot;app&quot;, broker=&quot;redis://localhost:6379/0&quot;)
 celery_app.conf.update(
     task_acks_late=True,                                    <span class="c"># acknowledge after the task finishes</span>
     broker_transport_options={&quot;visibility_timeout&quot;: 7200},  <span class="c"># must be longer than the longest task</span>
@@ -140,7 +150,7 @@ def start_translation(project_id: int):
     return {&quot;status&quot;: &quot;queued&quot;}
 </code></pre>
 </div></section>
-<section class="split"><h2 id="4-session"><span class="n">4</span><span>Session</span></h2>
+<section class="split"><h2 id="4-session"><span class="n">4</span> <span>Session</span></h2>
 <p class="lead"><strong>The server keeps the login in Redis under a random ID; the browser keeps only that ID in a cookie.</strong></p>
 <div class="figs"><p><img alt="Session: the browser sends an ID and Redis returns the user" src="diagrams/redis-session.svg" /></p>
 </div>
@@ -160,7 +170,7 @@ def logout(session_id: str):
     r.delete(f&quot;session:{session_id}&quot;)                       <span class="c"># works at once, on every server</span>
 </code></pre>
 </div></section>
-<section class="split"><h2 id="5-lock"><span class="n">5</span><span>Lock</span></h2>
+<section class="split"><h2 id="5-lock"><span class="n">5</span> <span>Lock</span></h2>
 <p class="lead"><strong><code>SET lock:job9 &lt;token&gt; NX EX 30</code> works only if the key does not exist, so only one worker gets the lock.</strong></p>
 <div class="figs"><p><img alt="Lock: worker A gets the key and worker B is refused" src="diagrams/redis-lock.svg" /></p>
 </div>
@@ -195,6 +205,7 @@ def logout(session_id: str):
 <li>Redis answers <code>OK</code> (got the lock) or <code>(nil)</code> (another worker has it).</li>
 <li>It must be one command. If a worker checked first and saved second, two workers could both see "free".</li>
 <li>If the work takes longer than 30 seconds, a second worker can start. For work that must never run twice, add a unique constraint in the database.</li>
+<li><strong>Lua:</strong> a small script Redis runs as one step, so no other command can run in the middle. Below, it deletes the lock only if the token is still ours.</li>
 </ul>
 <pre><code class="language-python">release_lock = r.register_script(&quot;&quot;&quot;
 if redis.call('get', KEYS[1]) == ARGV[1] then
@@ -271,6 +282,7 @@ def run_once(job_id: str) -&gt; bool:
 </tbody>
 </table></div></section>
 <nav class="pager" aria-label="Previous and next topic"><a class="next" href="celery.html">Celery →</a></nav>
+<p class="meta">Written with AI help and checked against official docs.</p>
 </main>
 </body>
 </html>

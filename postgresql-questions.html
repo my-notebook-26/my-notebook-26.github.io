@@ -9,11 +9,11 @@
 <body class="notes">
 <nav><a href="index.html">All topics</a><a href="postgresql.html">Notes</a><a href="postgresql-questions.html" aria-current=page>Questions</a><span>4 of 7</span></nav>
 <main>
-<h1 id="postgresql-interview-questions"><span class="n">4</span><span>PostgreSQL interview <em>questions</em></span></h1>
+<h1 id="postgresql-interview-questions"><span class="n">4</span> <span>PostgreSQL interview <em>questions</em></span></h1>
 <p>To learn the topic first, read <a href="postgresql.html">PostgreSQL</a>.</p>
 <h2 id="10-most-asked-questions">10 most asked questions</h2>
 <details>
-<summary><span class="n">1</span><span>What is the difference between SQL and NoSQL databases, and when is PostgreSQL the right choice?</span></summary>
+<summary><span class="n">1</span> <span>What is the difference between SQL and NoSQL databases, and when is PostgreSQL the right choice?</span></summary>
 <p><strong>A SQL database has fixed tables linked by keys and strong transactions; a NoSQL database has a flexible structure and leaves more checks to the application.</strong></p>
 <ul>
 <li><strong>PostgreSQL (SQL):</strong> data with clear relations, such as users, projects and orders, where wrong data is not acceptable.</li>
@@ -24,7 +24,7 @@
 </details>
 
 <details>
-<summary><span class="n">2</span><span>What is a transaction, and what does ACID mean?</span></summary>
+<summary><span class="n">2</span> <span>What is a transaction, and what does ACID mean?</span></summary>
 <p><strong>A transaction is a group of changes that are all saved or all undone; ACID is the list of guarantees it gives.</strong></p>
 <ul>
 <li><strong>Atomicity:</strong> all changes or none.</li>
@@ -36,7 +36,7 @@
 </details>
 
 <details>
-<summary><span class="n">3</span><span>What is the difference between a primary key, a foreign key and a unique constraint?</span></summary>
+<summary><span class="n">3</span> <span>What is the difference between a primary key, a foreign key and a unique constraint?</span></summary>
 <p><strong>A primary key identifies a row, a foreign key links it to a row in another table, and a unique constraint stops duplicate values.</strong></p>
 <ul>
 <li><strong>Primary key:</strong> unique and never <code>NULL</code>; one per table.</li>
@@ -47,7 +47,7 @@
 </details>
 
 <details>
-<summary><span class="n">4</span><span>What is an index, how does it work, and what does it cost?</span></summary>
+<summary><span class="n">4</span> <span>What is an index, how does it work, and what does it cost?</span></summary>
 <p><strong>An index is a sorted copy of a column that points to the rows; it makes reads faster and writes slower.</strong></p>
 <ul>
 <li>The default is a <strong>B-tree</strong>: a sorted tree where a value is found in a few steps, even among millions of rows.</li>
@@ -59,7 +59,7 @@
 </details>
 
 <details>
-<summary><span class="n">5</span><span>What is the difference between INNER JOIN and LEFT JOIN?</span></summary>
+<summary><span class="n">5</span> <span>What is the difference between INNER JOIN and LEFT JOIN?</span></summary>
 <p><strong><code>INNER JOIN</code> returns only rows with a match in both tables; <code>LEFT JOIN</code> returns every row of the left table, matched or not.</strong></p>
 <ul>
 <li>In a <code>LEFT JOIN</code>, columns without a match are <code>NULL</code>.</li>
@@ -70,7 +70,7 @@
 </details>
 
 <details>
-<summary><span class="n">6</span><span>What are isolation levels, and which one is the default in PostgreSQL?</span></summary>
+<summary><span class="n">6</span> <span>What are isolation levels, and which one is the default in PostgreSQL?</span></summary>
 <p><strong>The isolation level decides how much a transaction can notice of others that run at the same time; the default is Read Committed.</strong></p>
 <ul>
 <li><strong>Read Committed:</strong> each statement sees the data committed before that statement began. The same query run twice can give two results.</li>
@@ -81,7 +81,7 @@
 </details>
 
 <details>
-<summary><span class="n">7</span><span>What is MVCC, and why does PostgreSQL need VACUUM?</span></summary>
+<summary><span class="n">7</span> <span>What is MVCC, and why does PostgreSQL need VACUUM?</span></summary>
 <p><strong>With MVCC (Multi-Version Concurrency Control), an update writes a new version of the row and keeps the old one for a while; VACUUM removes old versions later.</strong></p>
 <ul>
 <li>Benefit: <strong>reading does not block writing, and writing does not block reading</strong>.</li>
@@ -92,7 +92,7 @@
 </details>
 
 <details>
-<summary><span class="n">8</span><span>What is normalization, and when is it right to break it?</span></summary>
+<summary><span class="n">8</span> <span>What is normalization, and when is it right to break it?</span></summary>
 <p><strong>Normalization stores each fact in one place only; it is broken on purpose when reading from many tables becomes too slow.</strong></p>
 <ul>
 <li><strong>1NF:</strong> one value per column, not a list such as <code>"fr, de, es"</code>.</li>
@@ -103,7 +103,7 @@
 </details>
 
 <details>
-<summary><span class="n">9</span><span>What is the N+1 query problem, and how is it fixed in SQLAlchemy?</span></summary>
+<summary><span class="n">9</span> <span>What is the N+1 query problem, and how is it fixed in SQLAlchemy?</span></summary>
 <p><strong>The code loads a list with one query, then runs one more query for each item; the fix is to load the related rows together.</strong></p>
 <ul>
 <li>Cause: <strong>lazy loading</strong>. <code>project.files</code> runs a query when it is first used, and in a loop that means once per project.</li>
@@ -114,7 +114,7 @@
 </details>
 
 <details>
-<summary><span class="n">10</span><span>What is a connection pool, and how is its size chosen?</span></summary>
+<summary><span class="n">10</span> <span>What is a connection pool, and how is its size chosen?</span></summary>
 <p><strong>A pool keeps connections open for reuse; the total of all pools must stay below the database limit <code>max_connections</code>.</strong></p>
 <ul>
 <li>A new connection needs a network connection, a login and a new process on the server, so opening one per request is slow.</li>
@@ -126,7 +126,7 @@
 
 <h2 id="5-practice-situations">5 practice situations</h2>
 <details>
-<summary><span class="n">11</span><span>An endpoint that lists events has become slow. How do you find the cause?</span></summary>
+<summary><span class="n">11</span> <span>An endpoint that lists events has become slow. How do you find the cause?</span></summary>
 <p><strong>Find the slow query first, then run it with <code>EXPLAIN ANALYZE</code> to see how PostgreSQL executes it.</strong></p>
 <ul>
 <li>Find it with the SQL log or the <code>pg_stat_statements</code> extension. Also check for many small queries (N+1).</li>
@@ -138,7 +138,7 @@
 </details>
 
 <details>
-<summary><span class="n">12</span><span>The column has an index, but PostgreSQL still reads the whole table. Why?</span></summary>
+<summary><span class="n">12</span> <span>The column has an index, but PostgreSQL still reads the whole table. Why?</span></summary>
 <p><strong>Either the query is written in a way the index cannot serve, or reading the whole table is cheaper.</strong></p>
 <ul>
 <li><strong>Function on the column:</strong> <code>WHERE lower(email) = 'a@b.com'</code> needs an index on <code>lower(email)</code>.</li>
@@ -150,7 +150,7 @@
 </details>
 
 <details>
-<summary><span class="n">13</span><span>Two workers finish at the same time and both add 1 to a counter, but it grows by only 1. What is the fix?</span></summary>
+<summary><span class="n">13</span> <span>Two workers finish at the same time and both add 1 to a counter, but it grows by only 1. What is the fix?</span></summary>
 <p><strong>This is a lost update; let the database do the addition, or lock the row before reading it.</strong></p>
 <ul>
 <li>Cause: both read 4, both calculate 5, both write 5.</li>
@@ -161,7 +161,7 @@
 </details>
 
 <details>
-<summary><span class="n">14</span><span>The logs show "FATAL: sorry, too many clients already". What happened?</span></summary>
+<summary><span class="n">14</span> <span>The logs show "FATAL: sorry, too many clients already". What happened?</span></summary>
 <p><strong>All allowed connections are in use, so PostgreSQL refuses new ones; reduce the number of connections before raising the limit.</strong></p>
 <ul>
 <li>See who holds them: <code>SELECT state, count(*) FROM pg_stat_activity GROUP BY state;</code></li>
@@ -173,7 +173,7 @@
 </details>
 
 <details>
-<summary><span class="n">15</span><span>How do you rename a column in a live system without downtime?</span></summary>
+<summary><span class="n">15</span> <span>How do you rename a column in a live system without downtime?</span></summary>
 <p><strong>Do not rename it in one step; add the new column, move the data, and delete the old column in a later release.</strong></p>
 <ul>
 <li>Reason: during a release, old and new code run at the same time. After a direct rename, the old code fails.</li>
@@ -185,6 +185,7 @@
 </ul>
 </details>
 <nav class="pager" aria-label="Previous and next topic"><a class="prev" href="docker-questions.html">← Docker</a><a class="next" href="http-and-rest-questions.html">HTTP and REST →</a></nav>
+<p class="meta">Written with AI help and checked against official docs.</p>
 </main>
 </body>
 </html>

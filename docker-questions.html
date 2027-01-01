@@ -9,11 +9,11 @@
 <body class="notes">
 <nav><a href="index.html">All topics</a><a href="docker.html">Notes</a><a href="docker-questions.html" aria-current=page>Questions</a><span>3 of 7</span></nav>
 <main>
-<h1 id="docker-interview-questions"><span class="n">3</span><span>Docker interview <em>questions</em></span></h1>
+<h1 id="docker-interview-questions"><span class="n">3</span> <span>Docker interview <em>questions</em></span></h1>
 <p>To learn the topic first, read <a href="docker.html">Docker</a>.</p>
 <h2 id="10-most-asked-questions">10 most asked questions</h2>
 <details>
-<summary><span class="n">1</span><span>What is Docker? What is the difference between an image and a container?</span></summary>
+<summary><span class="n">1</span> <span>What is Docker? What is the difference between an image and a container?</span></summary>
 <p><strong>Docker packs an app with everything it needs into an image; a container is a running process started from that image.</strong></p>
 <ul>
 <li><strong>Dockerfile:</strong> the text file with the build steps.</li>
@@ -25,7 +25,7 @@
 </details>
 
 <details>
-<summary><span class="n">2</span><span>What is the difference between a container and a virtual machine?</span></summary>
+<summary><span class="n">2</span> <span>What is the difference between a container and a virtual machine?</span></summary>
 <p><strong>Containers share the host's kernel; a virtual machine runs its own full operating system.</strong></p>
 <ul>
 <li>A container is an isolated process. It starts in seconds and is often only megabytes in size.</li>
@@ -37,7 +37,7 @@
 </details>
 
 <details>
-<summary><span class="n">3</span><span>What are the main instructions in a Dockerfile?</span></summary>
+<summary><span class="n">3</span> <span>What are the main instructions in a Dockerfile?</span></summary>
 <p><strong>A Dockerfile starts from a base image, installs packages, copies the code and sets the start command.</strong></p>
 <ul>
 <li><code>FROM</code>: the base image.</li>
@@ -52,7 +52,7 @@
 </details>
 
 <details>
-<summary><span class="n">4</span><span>What is the difference between CMD and ENTRYPOINT?</span></summary>
+<summary><span class="n">4</span> <span>What is the difference between CMD and ENTRYPOINT?</span></summary>
 <p><strong><code>ENTRYPOINT</code> is the program that always runs; <code>CMD</code> is the default command, or the default arguments, and is easy to replace.</strong></p>
 <ul>
 <li>With only <code>CMD</code>, <code>docker run myapp ls</code> runs <code>ls</code> instead of the app.</li>
@@ -67,7 +67,7 @@ CMD ["--days", "7"]
 </details>
 
 <details>
-<summary><span class="n">5</span><span>What is the difference between COPY and ADD?</span></summary>
+<summary><span class="n">5</span> <span>What is the difference between COPY and ADD?</span></summary>
 <p><strong><code>COPY</code> only copies files; <code>ADD</code> can also download a URL and unpack a local tar file.</strong></p>
 <ul>
 <li>Use <code>COPY</code> for normal files, because it does exactly what it says.</li>
@@ -77,7 +77,7 @@ CMD ["--days", "7"]
 </details>
 
 <details>
-<summary><span class="n">6</span><span>What are image layers, and how do you make a build faster?</span></summary>
+<summary><span class="n">6</span> <span>What are image layers, and how do you make a build faster?</span></summary>
 <p><strong>Each step makes a layer, and Docker reuses unchanged layers; so put steps that rarely change first and the code last.</strong></p>
 <ul>
 <li>One changed layer means every layer after it is built again.</li>
@@ -88,7 +88,7 @@ CMD ["--days", "7"]
 </details>
 
 <details>
-<summary><span class="n">7</span><span>How do you make a Docker image smaller?</span></summary>
+<summary><span class="n">7</span> <span>How do you make a Docker image smaller?</span></summary>
 <p><strong>Use a slim base image and a multi-stage build, so compilers and temporary files are not in the final image.</strong></p>
 <ul>
 <li><code>python:3.11-slim</code> is much smaller than <code>python:3.11</code>.</li>
@@ -100,7 +100,7 @@ CMD ["--days", "7"]
 </details>
 
 <details>
-<summary><span class="n">8</span><span>How do you keep data when a container is deleted? Volume or bind mount?</span></summary>
+<summary><span class="n">8</span> <span>How do you keep data when a container is deleted? Volume or bind mount?</span></summary>
 <p><strong>Store the data in a volume, because files inside a container are deleted with it.</strong></p>
 <ul>
 <li><strong>Named volume:</strong> managed by Docker. Good for databases and logs.</li>
@@ -111,7 +111,7 @@ CMD ["--days", "7"]
 </details>
 
 <details>
-<summary><span class="n">9</span><span>How do containers talk to each other and to the outside?</span></summary>
+<summary><span class="n">9</span> <span>How do containers talk to each other and to the outside?</span></summary>
 <p><strong>Containers on the same network use each other's name; the outside world needs a published port.</strong></p>
 <ul>
 <li>The API connects to <code>redis:6379</code>. Docker's own DNS finds the address.</li>
@@ -123,7 +123,7 @@ CMD ["--days", "7"]
 </details>
 
 <details>
-<summary><span class="n">10</span><span>What is Docker Compose, and how is it different from Kubernetes?</span></summary>
+<summary><span class="n">10</span> <span>What is Docker Compose, and how is it different from Kubernetes?</span></summary>
 <p><strong>Compose runs several containers on one machine from one file; Kubernetes runs containers on many machines and replaces failed ones.</strong></p>
 <ul>
 <li><strong>Compose:</strong> simple. Good for development, tests and small servers.</li>
@@ -135,7 +135,7 @@ CMD ["--days", "7"]
 
 <h2 id="5-practice-situations">5 practice situations</h2>
 <details>
-<summary><span class="n">11</span><span>A container stops right after it starts. How do you find the cause?</span></summary>
+<summary><span class="n">11</span> <span>A container stops right after it starts. How do you find the cause?</span></summary>
 <p><strong>A container lives only as long as its main process, so read the logs and the exit code to see why that process ended.</strong></p>
 <ul>
 <li><code>docker ps -a</code> shows the stopped container and its exit code.</li>
@@ -146,7 +146,7 @@ CMD ["--days", "7"]
 </details>
 
 <details>
-<summary><span class="n">12</span><span>The container is running, but the browser cannot open the app. What do you check?</span></summary>
+<summary><span class="n">12</span> <span>The container is running, but the browser cannot open the app. What do you check?</span></summary>
 <p><strong>Check three things: the port is published, the port numbers are right, and the app listens on <code>0.0.0.0</code>.</strong></p>
 <ul>
 <li><code>docker ps</code> must show something like <code>0.0.0.0:8008-&gt;8008/tcp</code>. If not, <code>-p</code> is missing.</li>
@@ -157,7 +157,7 @@ CMD ["--days", "7"]
 </details>
 
 <details>
-<summary><span class="n">13</span><span>The code was changed, but the container still runs the old code. Why?</span></summary>
+<summary><span class="n">13</span> <span>The code was changed, but the container still runs the old code. Why?</span></summary>
 <p><strong>The code is inside the image, so a new image must be built and a new container started from it.</strong></p>
 <ul>
 <li><code>docker compose restart</code> starts the same old container again.</li>
@@ -168,7 +168,7 @@ CMD ["--days", "7"]
 </details>
 
 <details>
-<summary><span class="n">14</span><span>A container keeps restarting with exit code 137. What does it mean?</span></summary>
+<summary><span class="n">14</span> <span>A container keeps restarting with exit code 137. What does it mean?</span></summary>
 <p><strong>137 means the process was killed (SIGKILL), most often because it used more memory than allowed.</strong></p>
 <ul>
 <li>137 is 128 + 9, and 9 is the number of SIGKILL.</li>
@@ -180,7 +180,7 @@ CMD ["--days", "7"]
 </details>
 
 <details>
-<summary><span class="n">15</span><span>How do you make a container safer, and where do passwords go?</span></summary>
+<summary><span class="n">15</span> <span>How do you make a container safer, and where do passwords go?</span></summary>
 <p><strong>Run the app without root rights, keep the image small, and never put passwords in the image.</strong></p>
 <ul>
 <li>Add a <code>USER</code> step, so the app does not run as root.</li>
@@ -192,6 +192,7 @@ CMD ["--days", "7"]
 </ul>
 </details>
 <nav class="pager" aria-label="Previous and next topic"><a class="prev" href="celery-questions.html">← Celery</a><a class="next" href="postgresql-questions.html">PostgreSQL →</a></nav>
+<p class="meta">Written with AI help and checked against official docs.</p>
 </main>
 </body>
 </html>

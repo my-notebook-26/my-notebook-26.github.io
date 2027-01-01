@@ -9,11 +9,11 @@
 <body class="notes">
 <nav><a href="index.html">All topics</a><a href="fastapi-request-flow.html">Notes</a><a href="fastapi-request-flow-questions.html" aria-current=page>Questions</a><span>6 of 7</span></nav>
 <main>
-<h1 id="fastapi-request-flow-interview-questions"><span class="n">6</span><span>FastAPI request flow interview <em>questions</em></span></h1>
+<h1 id="fastapi-request-flow-interview-questions"><span class="n">6</span> <span>FastAPI request flow interview <em>questions</em></span></h1>
 <p>To learn the topic first, read <a href="fastapi-request-flow.html">FastAPI request flow</a>.</p>
 <h2 id="10-most-asked-questions">10 most asked questions</h2>
 <details>
-<summary><span class="n">1</span><span>What happens from the moment a request reaches FastAPI until the response is sent?</span></summary>
+<summary><span class="n">1</span> <span>What happens from the moment a request reaches FastAPI until the response is sent?</span></summary>
 <p><strong>Uvicorn turns the HTTP request into an ASGI call; it passes the middleware stack, the router, dependency injection and Pydantic validation, then the route function runs, and the result is serialized to JSON.</strong></p>
 <ul>
 <li><strong>Before the route function:</strong> the router can stop the request with <code>404</code> or <code>405</code>, a dependency with <code>401</code> or <code>403</code>, validation with <code>422</code>.</li>
@@ -23,7 +23,7 @@
 </details>
 
 <details>
-<summary><span class="n">2</span><span>What is the difference between WSGI and ASGI, and why does FastAPI need ASGI?</span></summary>
+<summary><span class="n">2</span> <span>What is the difference between WSGI and ASGI, and why does FastAPI need ASGI?</span></summary>
 <p><strong>WSGI is a synchronous interface where one request occupies one worker thread; ASGI is its asynchronous successor, where one event loop handles many concurrent connections.</strong></p>
 <ul>
 <li>FastAPI routes can be <strong>coroutines</strong> (<code>async def</code>), and a WSGI server cannot run them. An ASGI server such as <strong>Uvicorn</strong> provides the event loop.</li>
@@ -33,7 +33,7 @@
 </details>
 
 <details>
-<summary><span class="n">3</span><span>How does dependency injection work in FastAPI?</span></summary>
+<summary><span class="n">3</span> <span>How does dependency injection work in FastAPI?</span></summary>
 <p><strong>A route declares what it needs with <code>Depends()</code>; FastAPI reads the function signature, resolves the dependency tree for each request, and injects the results.</strong></p>
 <ul>
 <li><strong>Sub-dependencies:</strong> <code>require_permission</code> → <code>get_current_user</code> → <code>get_db</code>. Each result is cached for the request, so <code>get_db</code> runs once. <code>use_cache=False</code> turns this off.</li>
@@ -43,7 +43,7 @@
 </details>
 
 <details>
-<summary><span class="n">4</span><span>When do you use middleware, and when a dependency?</span></summary>
+<summary><span class="n">4</span> <span>When do you use middleware, and when a dependency?</span></summary>
 <p><strong>Middleware is for cross-cutting concerns that apply to every request and response; a dependency is for logic that belongs to certain routes or gives the route a value.</strong></p>
 <ul>
 <li><strong>Middleware:</strong> CORS, GZip, timing, request ID. It runs before routing, so it does not know the route's parameters.</li>
@@ -53,7 +53,7 @@
 </details>
 
 <details>
-<summary><span class="n">5</span><span>What is the difference between def and async def routes?</span></summary>
+<summary><span class="n">5</span> <span>What is the difference between def and async def routes?</span></summary>
 <p><strong>An <code>async def</code> route runs directly on the event loop; a <code>def</code> route runs in a threadpool, so its blocking calls do not stop the event loop.</strong></p>
 <ul>
 <li>Use <code>async def</code> with non-blocking I/O that is awaited, such as <code>httpx.AsyncClient</code> or <code>asyncpg</code>. Use <code>def</code> with synchronous libraries, such as psycopg2 or <code>requests</code>.</li>
@@ -63,7 +63,7 @@
 </details>
 
 <details>
-<summary><span class="n">6</span><span>How does request validation work in FastAPI?</span></summary>
+<summary><span class="n">6</span> <span>How does request validation work in FastAPI?</span></summary>
 <p><strong>FastAPI builds the validation rules from the type hints and Pydantic models, and validates path, query, headers and body before the route function runs.</strong></p>
 <ul>
 <li>Pydantic also <strong>coerces</strong> types: <code>"12"</code> becomes <code>12</code> for an <code>int</code> field.</li>
@@ -73,7 +73,7 @@
 </details>
 
 <details>
-<summary><span class="n">7</span><span>What is response_model, and why is it important for security?</span></summary>
+<summary><span class="n">7</span> <span>What is response_model, and why is it important for security?</span></summary>
 <p><strong>It is the output schema: FastAPI validates and serializes the return value through it, and drops every field that is not declared.</strong></p>
 <ul>
 <li><strong>Typical example:</strong> the route returns a <code>User</code> object with <code>hashed_password</code>, but <code>UserOut</code> does not declare that field, so it never reaches the client.</li>
@@ -83,7 +83,7 @@
 </details>
 
 <details>
-<summary><span class="n">8</span><span>How do you handle exceptions globally in FastAPI?</span></summary>
+<summary><span class="n">8</span> <span>How do you handle exceptions globally in FastAPI?</span></summary>
 <p><strong>With exception handlers: <code>@app.exception_handler(SomeError)</code> maps an exception type to one HTTP response for the whole app.</strong></p>
 <ul>
 <li>The service raises <strong>domain exceptions</strong>, such as <code>NameTaken</code>, and the handler maps them to <code>409</code>. The service stays independent of HTTP.</li>
@@ -93,7 +93,7 @@
 </details>
 
 <details>
-<summary><span class="n">9</span><span>How do you manage database sessions in FastAPI?</span></summary>
+<summary><span class="n">9</span> <span>How do you manage database sessions in FastAPI?</span></summary>
 <p><strong>One session per request, through a dependency with <code>yield</code>: open it before <code>yield</code>, close it in <code>finally</code>.</strong></p>
 <ul>
 <li><code>finally</code> guarantees the cleanup, also when the route raises an exception. Closing the session returns the connection to the <strong>connection pool</strong>.</li>
@@ -103,7 +103,7 @@
 </details>
 
 <details>
-<summary><span class="n">10</span><span>What is the difference between BackgroundTasks and Celery?</span></summary>
+<summary><span class="n">10</span> <span>What is the difference between BackgroundTasks and Celery?</span></summary>
 <p><strong><code>BackgroundTasks</code> runs a function after the response, inside the API process; Celery is a distributed task queue with a message broker and separate worker processes.</strong></p>
 <ul>
 <li><strong>BackgroundTasks</strong> has no persistence, no retries and no status. If the process crashes, the task is lost. Good for one short email.</li>
@@ -114,7 +114,7 @@
 
 <h2 id="5-practice-situations">5 practice situations</h2>
 <details>
-<summary><span class="n">11</span><span>The API becomes slow for everybody when one endpoint is called. How do you debug it?</span></summary>
+<summary><span class="n">11</span> <span>The API becomes slow for everybody when one endpoint is called. How do you debug it?</span></summary>
 <p><strong>The likely cause is a blocking call in an <code>async def</code> route that holds the event loop; confirm it by measuring before changing code.</strong></p>
 <ul>
 <li><strong>Symptom:</strong> <code>/health</code> is slow at the same moment. High CPU points to computation, low CPU to blocking I/O.</li>
@@ -124,7 +124,7 @@
 </details>
 
 <details>
-<summary><span class="n">12</span><span>An endpoint went live without authentication. How do you make sure this cannot happen again?</span></summary>
+<summary><span class="n">12</span> <span>An endpoint went live without authentication. How do you make sure this cannot happen again?</span></summary>
 <p><strong>Make it secure by default: attach the authentication dependency to the router, not to each route.</strong></p>
 <ul>
 <li><code>app.include_router(router, dependencies=[Depends(get_current_user)])</code>. Public routes go into a separate router.</li>
@@ -134,7 +134,7 @@
 </details>
 
 <details>
-<summary><span class="n">13</span><span>How do you test an endpoint that needs a login and a database?</span></summary>
+<summary><span class="n">13</span> <span>How do you test an endpoint that needs a login and a database?</span></summary>
 <p><strong>Use <code>TestClient</code> with pytest, and replace the real dependencies through <code>app.dependency_overrides</code>.</strong></p>
 <ul>
 <li><code>app.dependency_overrides[get_current_user] = lambda: test_user</code>, and the same for <code>get_db</code> with a test database.</li>
@@ -144,7 +144,7 @@
 </details>
 
 <details>
-<summary><span class="n">14</span><span>Under load you see "QueuePool limit of size 5 overflow 10 reached, connection timed out". What does it mean, and what do you do?</span></summary>
+<summary><span class="n">14</span> <span>Under load you see "QueuePool limit of size 5 overflow 10 reached, connection timed out". What does it mean, and what do you do?</span></summary>
 <p><strong>All 15 connections of the SQLAlchemy pool are in use, and a request waited longer than <code>pool_timeout</code> (30 s) for a free one.</strong></p>
 <ul>
 <li><strong>First look for a connection leak:</strong> a session that is not closed in <code>finally</code>.</li>
@@ -154,7 +154,7 @@
 </details>
 
 <details>
-<summary><span class="n">15</span><span>A user reports an error at 14:05, and the log has thousands of lines. How do you find the cause?</span></summary>
+<summary><span class="n">15</span> <span>A user reports an error at 14:05, and the log has thousands of lines. How do you find the cause?</span></summary>
 <p><strong>With a correlation ID: every request gets a unique ID that is in every log line and in the response header.</strong></p>
 <ul>
 <li>Middleware reads or creates <code>X-Request-ID</code> and stores it in a <code>ContextVar</code>; a logging filter adds it to each line.</li>
@@ -163,6 +163,7 @@
 </ul>
 </details>
 <nav class="pager" aria-label="Previous and next topic"><a class="prev" href="http-and-rest-questions.html">← HTTP and REST</a><a class="next" href="authentication-and-authorization-questions.html">Authentication and authorization →</a></nav>
+<p class="meta">Written with AI help and checked against official docs.</p>
 </main>
 </body>
 </html>

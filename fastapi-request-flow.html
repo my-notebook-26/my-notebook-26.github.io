@@ -9,7 +9,7 @@
 <body class="notes">
 <nav><a href="index.html">All topics</a><a href="fastapi-request-flow.html" aria-current=page>Notes</a><a href="fastapi-request-flow-questions.html">Questions</a><span>6 of 7</span></nav>
 <main>
-<section class="split"><h1 id="fastapi-request-flow"><span class="n">6</span><span>FastAPI request <em>flow</em></span></h1>
+<section class="split"><h1 id="fastapi-request-flow"><span class="n">6</span> <span>FastAPI request <em>flow</em></span></h1>
 <p class="jump"><a href="#1-middleware">1. Middleware</a> <a href="#2-router">2. Router</a> <a href="#3-dependencies">3. Dependencies</a> <a href="#4-validation">4. Validation</a> <a href="#5-route-service-repository">5. Route, service, repository</a> <a href="#6-def-or-async-def">6. def or async def</a> <a href="#7-errors">7. Errors</a> <a href="#8-work-after-the-response">8. Work after the response</a> <a href="#common-mistakes">Common mistakes</a></p>
 <p class="lead"><strong>The request flow is the fixed order of steps between a request arriving at the server and the response leaving it.</strong></p>
 <div class="figs"><p><img alt="The steps of one request from top to bottom, with the error each step can send and its log line" src="diagrams/fastapi-request-flow-steps.svg" /></p>
@@ -22,7 +22,7 @@
 </ul>
 <p>The sections below follow these steps. Imports and the database setup are left out of the code.</p>
 </div></section>
-<section class="split"><h2 id="1-middleware"><span class="n">1</span><span>Middleware</span></h2>
+<section class="split"><h2 id="1-middleware"><span class="n">1</span> <span>Middleware</span></h2>
 <p class="lead"><strong>Middleware is code that runs around every request: once on the way in, and once on the way out.</strong></p>
 <div class="figs"><p><img class="small" src="diagrams/fastapi-request-flow-middleware.svg" alt="Middleware layers: the last one added is the outermost"></p>
 </div>
@@ -36,7 +36,7 @@ async def add_request_id(request: Request, call_next):
 </code></pre>
 <p>Use it for things that <strong>every</strong> request needs, such as CORS, request IDs and timing. If only some routes need it, use a dependency.</p>
 </div></section>
-<section class="plain"><h2 id="2-router"><span class="n">2</span><span>Router</span></h2>
+<section class="plain"><h2 id="2-router"><span class="n">2</span> <span>Router</span></h2>
 <p class="lead"><strong>The router takes the first route that matches the method and the path, from top to bottom.</strong></p>
 <ul>
 <li>So <code>/projects/latest</code> must stand <strong>above</strong> <code>/projects/{project_id}</code>. Otherwise "latest" is read as an ID.</li>
@@ -46,7 +46,7 @@ async def add_request_id(request: Request, call_next):
 app.include_router(router)  <span class="c"># after the routes are defined</span>
 </code></pre>
 </section>
-<section class="plain"><h2 id="3-dependencies"><span class="n">3</span><span>Dependencies</span></h2>
+<section class="plain"><h2 id="3-dependencies"><span class="n">3</span> <span>Dependencies</span></h2>
 <p class="lead"><strong>A dependency is a function that FastAPI runs before the route, to check something or to prepare a value.</strong></p>
 <p>A dependency can need other dependencies. FastAPI runs each one only once per request:</p>
 <pre><code class="language-text">route
@@ -70,7 +70,7 @@ User = Annotated[str, Depends(get_current_user)]  <span class="c"># get_current_
 <li><strong><code>lifespan</code></strong> is the same idea for the whole app: the code before its <code>yield</code> runs at startup, the code after it at shutdown. Use it for things that all requests share, such as a connection pool.</li>
 </ul>
 </section>
-<section class="split"><h2 id="4-validation"><span class="n">4</span><span>Validation</span></h2>
+<section class="split"><h2 id="4-validation"><span class="n">4</span> <span>Validation</span></h2>
 <p class="lead"><strong>FastAPI compares the input with the type hints and Pydantic models, and answers <code>422</code> if something does not fit.</strong></p>
 <div class="figs"><p><img class="medium" src="diagrams/fastapi-request-flow-422.png" alt="A real 422 answer in Chrome's Network panel"></p>
 </div>
@@ -88,7 +88,7 @@ class ProjectOut(BaseModel):  <span class="c"># step 7: what may go out</span>
 <li><strong>On the way out,</strong> fields that are not in <code>ProjectOut</code>, such as <code>owner</code>, are removed.</li>
 </ul>
 </div></section>
-<section class="plain"><h2 id="5-route-service-repository"><span class="n">5</span><span>Route, service, repository</span></h2>
+<section class="plain"><h2 id="5-route-service-repository"><span class="n">5</span> <span>Route, service, repository</span></h2>
 <p class="lead"><strong>Three layers with one job each, so business rules do not mix with HTTP or SQL.</strong></p>
 <div class="table"><table>
 <thead>
@@ -127,7 +127,7 @@ def create_project(repo, data, owner):  <span class="c"># service</span>
 </code></pre>
 <p><code>ProjectRepository</code>, not shown here, runs the two database queries. A Celery task can call the same service, because it contains no HTTP. For a small app with simple routes, three layers are too much.</p>
 </section>
-<section class="split"><h2 id="6-def-or-async-def"><span class="n">6</span><span><code>def</code> or <code>async def</code></span></h2>
+<section class="split"><h2 id="6-def-or-async-def"><span class="n">6</span> <span><code>def</code> or <code>async def</code></span></h2>
 <p class="lead"><strong>An <code>async def</code> route runs on the event loop. A <code>def</code> route runs in a separate thread.</strong></p>
 <div class="figs"><p><img class="medium" src="diagrams/fastapi-request-flow-async.svg" alt="A blocking call in async def makes all requests wait; in def it does not"></p>
 </div>
@@ -160,7 +160,7 @@ def create_project(repo, data, owner):  <span class="c"># service</span>
 <li><code>def</code> routes share <strong>40 threads</strong> per worker process by default. If all are busy, the next request waits.</li>
 </ul>
 </div></section>
-<section class="plain"><h2 id="7-errors"><span class="n">7</span><span>Errors</span></h2>
+<section class="plain"><h2 id="7-errors"><span class="n">7</span> <span>Errors</span></h2>
 <p class="lead"><strong>An exception handler turns an error from any step into a response.</strong></p>
 <pre><code class="language-python">@app.exception_handler(NameTaken)
 def name_taken(request: Request, error: NameTaken):
@@ -172,7 +172,7 @@ def name_taken(request: Request, error: NameTaken):
 <li><strong>Unknown errors</strong> become <code>500</code>. The details go to the log, not to the client.</li>
 </ul>
 </section>
-<section class="plain"><h2 id="8-work-after-the-response"><span class="n">8</span><span>Work after the response</span></h2>
+<section class="plain"><h2 id="8-work-after-the-response"><span class="n">8</span> <span>Work after the response</span></h2>
 <p class="lead"><strong>Small work can run after the response in the same process; long or important work goes to a separate worker.</strong></p>
 <div class="table"><table>
 <thead>
@@ -239,6 +239,7 @@ def name_taken(request: Request, error: NameTaken):
 </tbody>
 </table></div></section>
 <nav class="pager" aria-label="Previous and next topic"><a class="prev" href="http-and-rest.html">← HTTP and REST</a><a class="next" href="authentication-and-authorization.html">Authentication and authorization →</a></nav>
+<p class="meta">Written with AI help and checked against official docs.</p>
 </main>
 </body>
 </html>

@@ -9,11 +9,11 @@
 <body class="notes">
 <nav><a href="index.html">All topics</a><a href="celery.html">Notes</a><a href="celery-questions.html" aria-current=page>Questions</a><span>2 of 7</span></nav>
 <main>
-<h1 id="celery-interview-questions"><span class="n">2</span><span>Celery interview <em>questions</em></span></h1>
+<h1 id="celery-interview-questions"><span class="n">2</span> <span>Celery interview <em>questions</em></span></h1>
 <p>To learn the topic first, read <a href="celery.html">Celery</a>.</p>
 <h2 id="10-most-asked-questions">10 most asked questions</h2>
 <details>
-<summary><span class="n">1</span><span>What is Celery, and what are its main parts?</span></summary>
+<summary><span class="n">1</span> <span>What is Celery, and what are its main parts?</span></summary>
 <p><strong>Celery is a Python task queue: it runs functions in the background, in separate worker processes.</strong></p>
 <ul>
 <li><strong>Producer:</strong> the code that sends the task, for example the API.</li>
@@ -24,7 +24,7 @@
 </details>
 
 <details>
-<summary><span class="n">2</span><span>Why use Celery instead of FastAPI BackgroundTasks or async code?</span></summary>
+<summary><span class="n">2</span> <span>Why use Celery instead of FastAPI BackgroundTasks or async code?</span></summary>
 <p><strong><code>BackgroundTasks</code> and async code run inside the API process; Celery runs the work in another process and keeps the job in a broker.</strong></p>
 <ul>
 <li>If the API restarts, a <code>BackgroundTasks</code> job is lost. A waiting Celery message stays in the broker.</li>
@@ -35,7 +35,7 @@
 </details>
 
 <details>
-<summary><span class="n">3</span><span>What is the difference between a broker and a result backend? Redis or RabbitMQ?</span></summary>
+<summary><span class="n">3</span> <span>What is the difference between a broker and a result backend? Redis or RabbitMQ?</span></summary>
 <p><strong>The broker carries tasks to the workers; the result backend stores what the tasks return.</strong></p>
 <ul>
 <li>The broker is required. The result backend is optional.</li>
@@ -46,7 +46,7 @@
 </details>
 
 <details>
-<summary><span class="n">4</span><span>What is the difference between <code>delay()</code> and <code>apply_async()</code>?</span></summary>
+<summary><span class="n">4</span> <span>What is the difference between <code>delay()</code> and <code>apply_async()</code>?</span></summary>
 <p><strong>Both send a task to the queue; <code>delay()</code> is the short form, and <code>apply_async()</code> accepts options.</strong></p>
 <ul>
 <li><code>task.delay(12)</code> is the same as <code>task.apply_async(args=[12])</code>.</li>
@@ -58,7 +58,7 @@
 </details>
 
 <details>
-<summary><span class="n">5</span><span>What happens when a task fails, and how are retries set up?</span></summary>
+<summary><span class="n">5</span> <span>What happens when a task fails, and how are retries set up?</span></summary>
 <p><strong>A failed task is not tried again by default; a retry must be set, with a limit and a growing wait.</strong></p>
 <ul>
 <li><code>autoretry_for=(ConnectionError,)</code> names the errors to retry.</li>
@@ -70,7 +70,7 @@
 </details>
 
 <details>
-<summary><span class="n">6</span><span>What happens if a worker crashes in the middle of a task?</span></summary>
+<summary><span class="n">6</span> <span>What happens if a worker crashes in the middle of a task?</span></summary>
 <p><strong>By default the task is lost; with <code>task_acks_late=True</code> the task is run again.</strong></p>
 <ul>
 <li>By default the worker acknowledges the message just <strong>before</strong> the task runs, so the broker has already deleted it.</li>
@@ -82,7 +82,7 @@
 </details>
 
 <details>
-<summary><span class="n">7</span><span>What does idempotent mean, and why does it matter in Celery?</span></summary>
+<summary><span class="n">7</span> <span>What does idempotent mean, and why does it matter in Celery?</span></summary>
 <p><strong>A task is idempotent when running it twice gives the same result as running it once; it matters because Celery can deliver a task more than once.</strong></p>
 <ul>
 <li>A second run can come from a crash, a retry or a visibility timeout that is too short.</li>
@@ -93,7 +93,7 @@
 </details>
 
 <details>
-<summary><span class="n">8</span><span>How do you scale Celery workers? Processes or threads?</span></summary>
+<summary><span class="n">8</span> <span>How do you scale Celery workers? Processes or threads?</span></summary>
 <p><strong>Raise the concurrency of a worker, or start more workers; use processes for calculation and threads for waiting.</strong></p>
 <ul>
 <li><code>--concurrency=8</code> lets one worker run 8 tasks at once.</li>
@@ -106,7 +106,7 @@
 </details>
 
 <details>
-<summary><span class="n">9</span><span>What is Celery beat, and how is it different from cron?</span></summary>
+<summary><span class="n">9</span> <span>What is Celery beat, and how is it different from cron?</span></summary>
 <p><strong>Beat sends tasks to the queue at fixed times, and workers run them; cron starts a command directly on one machine.</strong></p>
 <ul>
 <li>Beat tasks get Celery's retries, queues and workers on several machines.</li>
@@ -117,7 +117,7 @@
 </details>
 
 <details>
-<summary><span class="n">10</span><span>What are chains, groups and chords?</span></summary>
+<summary><span class="n">10</span> <span>What are chains, groups and chords?</span></summary>
 <p><strong>A chain runs tasks one after another, a group runs them at the same time, and a chord is a group with a final task.</strong></p>
 <ul>
 <li><strong>Chain:</strong> the result of each task goes to the next one.</li>
@@ -132,7 +132,7 @@ chord([translate.s(i) for i in ids])(make_zip.s())</code></pre>
 
 <h2 id="5-practice-situations">5 practice situations</h2>
 <details>
-<summary><span class="n">11</span><span>Users say they receive the same email twice. Why, and what is the fix?</span></summary>
+<summary><span class="n">11</span> <span>Users say they receive the same email twice. Why, and what is the fix?</span></summary>
 <p><strong>The email task ran twice; find out why, and make the task check whether the email was already sent.</strong></p>
 <ul>
 <li>Is the visibility timeout shorter than the longest task? Then a second worker gets the same task.</li>
@@ -144,7 +144,7 @@ chord([translate.s(i) for i in ids])(make_zip.s())</code></pre>
 </details>
 
 <details>
-<summary><span class="n">12</span><span>A task stays in PENDING and never runs. What do you check?</span></summary>
+<summary><span class="n">12</span> <span>A task stays in PENDING and never runs. What do you check?</span></summary>
 <p><strong>PENDING means Celery knows nothing about the task yet, so check the worker, the queue and the broker address.</strong></p>
 <ul>
 <li>Is a worker running? <code>celery -A tasks.celery_app status</code></li>
@@ -157,7 +157,7 @@ chord([translate.s(i) for i in ids])(make_zip.s())</code></pre>
 </details>
 
 <details>
-<summary><span class="n">13</span><span>Short tasks wait a long time behind long tasks. How is this fixed?</span></summary>
+<summary><span class="n">13</span> <span>Short tasks wait a long time behind long tasks. How is this fixed?</span></summary>
 <p><strong>Give long and short tasks separate queues with separate workers.</strong></p>
 <ul>
 <li>Send tasks to queues with <code>task_routes</code>, and start each worker with <code>-Q</code>.</li>
@@ -168,7 +168,7 @@ chord([translate.s(i) for i in ids])(make_zip.s())</code></pre>
 </details>
 
 <details>
-<summary><span class="n">14</span><span>How do you monitor Celery in production?</span></summary>
+<summary><span class="n">14</span> <span>How do you monitor Celery in production?</span></summary>
 <p><strong>Watch the queue length, the failed tasks and the time each task takes.</strong></p>
 <ul>
 <li><strong>Queue length:</strong> if it keeps growing, there are too few workers or one is stuck.</li>
@@ -180,7 +180,7 @@ chord([translate.s(i) for i in ids])(make_zip.s())</code></pre>
 </details>
 
 <details>
-<summary><span class="n">15</span><span>Worker memory keeps growing until the worker is killed. What do you do?</span></summary>
+<summary><span class="n">15</span> <span>Worker memory keeps growing until the worker is killed. What do you do?</span></summary>
 <p><strong>Find the task that uses the memory, and let Celery replace worker processes regularly.</strong></p>
 <ul>
 <li><code>worker_max_tasks_per_child=50</code> starts a new process after 50 tasks.</li>
@@ -192,6 +192,7 @@ chord([translate.s(i) for i in ids])(make_zip.s())</code></pre>
 </ul>
 </details>
 <nav class="pager" aria-label="Previous and next topic"><a class="prev" href="redis-questions.html">← Redis</a><a class="next" href="docker-questions.html">Docker →</a></nav>
+<p class="meta">Written with AI help and checked against official docs.</p>
 </main>
 </body>
 </html>

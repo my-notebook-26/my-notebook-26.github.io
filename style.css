@@ -36,6 +36,7 @@ img { display: block; width: 100%; height: auto; margin: 10px 0; }
 img.small { width: 420px; max-width: 100%; }
 img.medium { width: 560px; max-width: 100%; }
 
+.meta { font-size: 14px; line-height: 1.5; color: var(--soft); }
 .app { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0 14px; margin: 20px 0; }
 .app b { display: table; font: 700 13px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
   border: 2px solid var(--accent); border-radius: 999px; padding: 3px 12px; margin-bottom: 8px; }

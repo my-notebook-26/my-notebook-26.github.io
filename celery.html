@@ -9,7 +9,7 @@
 <body class="notes">
 <nav><a href="index.html">All topics</a><a href="celery.html" aria-current=page>Notes</a><a href="celery-questions.html">Questions</a><span>2 of 7</span></nav>
 <main>
-<section class="split"><h1 id="celery"><span class="n">2</span><span>Celery</span></h1>
+<section class="split"><h1 id="celery"><span class="n">2</span> <span>Celery</span></h1>
 <p class="jump"><a href="#1-background-task">1. Background task</a> <a href="#2-separate-queues">2. Separate queues</a> <a href="#3-late-acknowledgement">3. Late acknowledgement</a> <a href="#4-retry">4. Retry</a> <a href="#5-scheduled-task">5. Scheduled task</a> <a href="#how-many-tasks-run-at-once">How many tasks run at once</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
 <p class="lead"><strong>Celery is a Python task queue: it runs functions in the background, in separate worker processes.</strong></p>
 <div class="figs"><p><img alt="Celery parts: FastAPI sends a message to Redis and a worker runs it" src="diagrams/celery-overview.svg" /></p>
@@ -24,7 +24,7 @@
 <li><strong>Result backend:</strong> optional storage for return values. The examples keep results in PostgreSQL.</li>
 </ul>
 </div></section>
-<section class="split"><h2 id="1-background-task"><span class="n">1</span><span>Background task</span></h2>
+<section class="split"><h2 id="1-background-task"><span class="n">1</span> <span>Background task</span></h2>
 <p class="lead"><strong><code>delay()</code> puts a message in the queue and returns at once; the worker runs the function later.</strong></p>
 <div class="figs"><p><img alt="One task: the API answers 202 and the worker does the work" src="diagrams/celery-task.svg" /></p>
 </div>
@@ -67,7 +67,7 @@ def read_translation(job_id: int):
 <pre><code class="language-bash">celery -A tasks.celery_app worker --loglevel=info
 </code></pre>
 </div></section>
-<section class="split"><h2 id="2-separate-queues"><span class="n">2</span><span>Separate queues</span></h2>
+<section class="split"><h2 id="2-separate-queues"><span class="n">2</span> <span>Separate queues</span></h2>
 <p class="lead"><strong>Each kind of work gets its own queue and worker, so long tasks cannot block short ones.</strong></p>
 <div class="figs"><p><img alt="Two queues: translations and emails each have a worker" src="diagrams/celery-queues.svg" /></p>
 </div>
@@ -85,7 +85,7 @@ celery -A tasks.celery_app worker -Q emails -n email@%h
 <li>If no worker listens to a queue, it only gets longer, and no error appears.</li>
 </ul>
 </div></section>
-<section class="split"><h2 id="3-late-acknowledgement"><span class="n">3</span><span>Late acknowledgement</span></h2>
+<section class="split"><h2 id="3-late-acknowledgement"><span class="n">3</span> <span>Late acknowledgement</span></h2>
 <p class="lead"><strong>With <code>task_acks_late=True</code>, the message is deleted only after the task finishes, so a crashed task is run again.</strong></p>
 <div class="figs"><p><img alt="Crash: worker A stops halfway and worker B runs the same message" src="diagrams/celery-crash.svg" /></p>
 </div>
@@ -112,7 +112,7 @@ def create_invoice(order_id: int):
     save_invoice(order_id)
 </code></pre>
 </div></section>
-<section class="split"><h2 id="4-retry"><span class="n">4</span><span>Retry</span></h2>
+<section class="split"><h2 id="4-retry"><span class="n">4</span> <span>Retry</span></h2>
 <p class="lead"><strong>A retry runs the task again after a temporary error, and waits longer each time (exponential backoff).</strong></p>
 <div class="figs"><p><img alt="Retry: wait 1 second, then 2 seconds, then succeed or fail" src="diagrams/celery-retry.svg" /></p>
 </div>
@@ -135,7 +135,7 @@ def send_email(address: str, text: str):
     response.raise_for_status()                  <span class="c"># an error status → retry</span>
 </code></pre>
 </div></section>
-<section class="split"><h2 id="5-scheduled-task"><span class="n">5</span><span>Scheduled task</span></h2>
+<section class="split"><h2 id="5-scheduled-task"><span class="n">5</span> <span>Scheduled task</span></h2>
 <p class="lead"><strong>Celery beat is a separate process that sends tasks at fixed times; normal workers run them.</strong></p>
 <div class="figs"><p><img alt="Beat sends a task at 02:00 and a worker runs it" src="diagrams/celery-beat.svg" /></p>
 </div>
@@ -247,6 +247,7 @@ celery_app.conf.beat_schedule = {
 </tbody>
 </table></div></section>
 <nav class="pager" aria-label="Previous and next topic"><a class="prev" href="redis.html">← Redis</a><a class="next" href="docker.html">Docker →</a></nav>
+<p class="meta">Written with AI help and checked against official docs.</p>
 </main>
 </body>
 </html>
