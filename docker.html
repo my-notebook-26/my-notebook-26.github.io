@@ -16,7 +16,7 @@
 <div class="figs"><p><img alt="A Dockerfile becomes an image, and the image starts containers" src="diagrams/docker-overview.svg" /></p>
 </div>
 <div class="text">
-<p>The same image runs the same way on a laptop and on a server, because Python, the libraries and the system packages are inside it. Only the CPU type (amd64 or arm64) must match, or the image must be built for both.</p>
+<p>The same image runs the same way on a laptop and on a server, because Python, the libraries and the system packages are inside it. The host must still give it a compatible kernel (Linux for Linux images; Docker Desktop brings one on Windows and Mac), and the CPU type (amd64 or arm64) must match, or the image must be built for both.</p>
 <p><strong>Key terms</strong></p>
 <ul>
 <li><strong>Image:</strong> the read-only result of the build. <strong>Container:</strong> a running process started from it.</li>

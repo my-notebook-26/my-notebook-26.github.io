@@ -129,7 +129,7 @@ def rename_project(project_id: int, name: str):
 </div>
 <div class="text">
 <ul>
-<li><strong>Why ack late (<code>task_acks_late=True</code>):</strong> the ack is sent only after the task finishes, so the job of a crashed worker goes to another worker instead of being lost.</li>
+<li><strong>Why ack late (<code>task_acks_late=True</code>):</strong> the ack is sent only after the task finishes, so the job of a crashed worker can go to another worker instead of being lost (not guaranteed in every failure, see <a href="celery.html">Celery</a>).</li>
 </ul>
 <pre><code class="language-python">from celery import Celery
 
