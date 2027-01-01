@@ -11,11 +11,11 @@
 </head>
 <body class="notes">
 <div class="board">
-<nav><a href="index.html">All topics</a><a href="celery.html" aria-current=page>Notes</a><a href="celery-questions.html">Questions</a><span>2 of 7</span></nav>
+<nav><a href="index.html">All topics</a><a href="celery.html" aria-current=page>Notes</a><a href="celery-questions.html">Questions</a><span>2 of 8</span></nav>
 <main>
 <section class="split"><h1 id="celery"><span class="n">2</span> <span>Celery</span></h1>
 <p class="jump"><a href="#1-background-task">1. Background task</a> <a href="#2-separate-queues">2. Separate queues</a> <a href="#3-late-acknowledgement">3. Late acknowledgement</a> <a href="#4-retry">4. Retry</a> <a href="#how-many-tasks-run-at-once">How many tasks run at once</a> <a href="#5-scheduled-task">5. Scheduled task</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
-<p class="meta">Level: Intermediate · Documented for: Celery 5, Redis as broker, Python 3 · Last checked: 2027-01-01<br>Sources: <a href="https://docs.celeryq.dev/en/stable/userguide/tasks.html">Celery tasks</a>, <a href="https://docs.celeryq.dev/en/stable/userguide/workers.html">Celery workers</a>, <a href="https://docs.celeryq.dev/en/stable/userguide/configuration.html">Celery configuration</a>, <a href="https://requests.readthedocs.io/en/latest/user/quickstart/">Requests</a> (official docs)</p>
+<p class="meta">Documented for: Celery 5, Redis as broker, Python 3 · Last checked: 2027-01-01<br>Sources: <a href="https://docs.celeryq.dev/en/stable/userguide/tasks.html">Celery tasks</a>, <a href="https://docs.celeryq.dev/en/stable/userguide/workers.html">Celery workers</a>, <a href="https://docs.celeryq.dev/en/stable/userguide/configuration.html">Celery configuration</a>, <a href="https://requests.readthedocs.io/en/latest/user/quickstart/">Requests</a> (official docs)</p>
 <p class="lead"><strong>Celery is a Python task queue: it runs functions in the background, in separate worker processes.</strong></p>
 <div class="figs"><p><img alt="Celery parts: FastAPI sends a message to Redis and a worker runs it" src="diagrams/celery-overview.svg" /></p>
 </div>

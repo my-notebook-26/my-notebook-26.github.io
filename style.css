@@ -125,3 +125,15 @@ img { border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
   p:has(> img) { overflow-x: auto; }
   p > img { width: 620px; max-width: none; }
 }
+
+/* tables left and explanation right also on smaller screens; the query goes below them when there is less space */
+@media (min-width: 820px) and (max-width: 1099px) {
+  .sql .board > nav, .sql main { max-width: none; padding-left: 28px; padding-right: 28px; }
+  .sql .board > nav { width: auto; margin: 0 28px; padding-left: 0; padding-right: 0; }
+  .sql .split { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); column-gap: 28px; align-items: start; }
+  .sql .split > h1, .sql .split > h2, .sql .split > .jump, .sql .split > .meta, .sql .split > .lead, .sql .code { grid-column: 1 / -1; }
+  .sql .figs { grid-column: 1; }
+  .sql .text { display: contents; }
+  .sql .words { grid-column: 2; }
+}
+@media (max-width: 600px) { .sql p > img { width: 520px; } }

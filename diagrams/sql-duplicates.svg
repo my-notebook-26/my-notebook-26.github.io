@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" width="560" height="250" role="img" aria-labelledby="sql-duplicates-title sql-duplicates-desc">
+  <title id="sql-duplicates-title">Find, delete and prevent duplicates</title>
+  <desc id="sql-duplicates-desc">Step 1 finds a@x.com twice. Step 2 deletes row 3, the higher id. Step 3 adds UNIQUE, so a new a@x.com is refused.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+    .b { font-weight: bold; }
+    .big { font-size: 16px; font-weight: bold; }
+    .dim { opacity: .38; }
+    .badge { fill: #d42a20; }
+    .badge-n { font-size: 13px; font-weight: bold; text-anchor: middle; fill: #fff; }
+  </style>
+  <defs>
+    <marker id="sql-duplicates-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="560" height="250"/>
+  <circle class="badge" cx="30" cy="31" r="10"/><text class="badge-n" x="30" y="35.5">1</text>
+  <text class="label b" x="46" y="36">find</text>
+  <rect class="box" x="20" y="48" width="125" height="100"/>
+  <rect x="22" y="74" width="121" height="23" fill="#fbe7a6"/>
+  <rect x="22" y="124" width="121" height="23" fill="#fbe7a6"/>
+  <path class="line" d="M20 73H145"/>
+  <text class="label b" x="28" y="65">id</text>
+  <text class="label b" x="63" y="65">email</text>
+  <text class="label" x="28" y="90">1</text>
+  <text class="label" x="63" y="90">a@x.com</text>
+  <text class="label" x="28" y="115">2</text>
+  <text class="label" x="63" y="115">b@x.com</text>
+  <text class="label" x="28" y="140">3</text>
+  <text class="label" x="63" y="140">a@x.com</text>
+  <circle class="badge" cx="215" cy="31" r="10"/><text class="badge-n" x="215" y="35.5">2</text>
+  <text class="label b" x="231" y="36">delete</text>
+  <rect class="box" x="205" y="48" width="125" height="100"/>
+  <rect x="207" y="74" width="121" height="23" fill="#fbe7a6"/>
+  <rect x="207" y="124" width="121" height="23" fill="#fbe7a6"/>
+  <path class="line" d="M205 73H330"/>
+  <text class="label b" x="213" y="65">id</text>
+  <text class="label b" x="248" y="65">email</text>
+  <text class="label" x="213" y="90">1</text>
+  <text class="label" x="248" y="90">a@x.com</text>
+  <text class="label" x="213" y="115">2</text>
+  <text class="label" x="248" y="115">b@x.com</text>
+  <text class="label dim" x="213" y="140">3</text>
+  <text class="label dim" x="248" y="140">a@x.com</text>
+  <path class="line key" d="M210 136H325"/>
+  <circle class="badge" cx="400" cy="31" r="10"/><text class="badge-n" x="400" y="35.5">3</text>
+  <text class="label b" x="416" y="36">UNIQUE</text>
+  <rect class="box" x="390" y="48" width="150" height="75"/>
+  <path class="line" d="M390 73H540"/>
+  <text class="label b" x="398" y="65">id</text>
+  <text class="label b" x="433" y="65">email</text>
+  <text class="label" x="398" y="90">1</text>
+  <text class="label" x="433" y="90">a@x.com</text>
+  <text class="label" x="398" y="115">2</text>
+  <text class="label" x="433" y="115">b@x.com</text>
+  <rect class="line key dashed" x="390" y="140" width="150" height="27" rx="6"/>
+  <text class="label dim" x="399" y="158">4</text>
+  <text class="label dim" x="433" y="158">a@x.com</text>
+  <path class="line key" d="M395 153H535"/>
+  <text class="label red" x="390" y="187">refused: already there</text>
+  <polyline class="line" points="145,98 205,98" marker-end="url(#sql-duplicates-arrow)"/>
+  <polyline class="line" points="330,98 390,98" marker-end="url(#sql-duplicates-arrow)"/>
+  <text class="label" x="20" y="172">a@x.com: 2 times</text>
+  <text class="label" x="205" y="172">the higher id goes</text>
+  <text class="caption" x="280" y="232">Fig. 15.  UNIQUE cannot be added while duplicates exist.</text>
+</svg>

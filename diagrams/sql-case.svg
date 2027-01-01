@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 315" width="560" height="315" role="img" aria-labelledby="sql-case-title sql-case-desc">
+  <title id="sql-case-title">How CASE makes columns</title>
+  <desc id="sql-case-desc">Step 1: for each row CASE writes the number into the column online or door and 0 into the other. Step 2: sum adds the columns for each day.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+    .b { font-weight: bold; }
+    .big { font-size: 16px; font-weight: bold; }
+    .dim { opacity: .38; }
+    .badge { fill: #d42a20; }
+    .badge-n { font-size: 13px; font-weight: bold; text-anchor: middle; fill: #fff; }
+  </style>
+  <defs>
+    <marker id="sql-case-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="560" height="315"/>
+  <text class="label big" x="20" y="36">tickets</text>
+  <circle class="badge" cx="205" cy="31" r="10"/><text class="badge-n" x="205" y="35.5">1</text>
+  <text class="label b" x="221" y="36">CASE</text>
+  <rect class="box" x="20" y="48" width="280" height="175"/>
+  <rect x="22" y="74" width="276" height="23" fill="#fbe7a6"/>
+  <rect x="22" y="99" width="276" height="23" fill="#fbe7a6"/>
+  <rect x="22" y="174" width="276" height="23" fill="#fbe7a6"/>
+  <rect x="22" y="199" width="276" height="23" fill="#fbe7a6"/>
+  <path class="line" d="M20 73H300"/>
+  <text class="label b" x="28" y="65">day</text>
+  <text class="label b" x="94" y="65">type</text>
+  <text class="label b" x="152" y="65">sold</text>
+  <text class="label b" x="200" y="65">online</text>
+  <text class="label b" x="258" y="65">door</text>
+  <text class="label" x="28" y="90">1 March</text>
+  <text class="label" x="94" y="90">online</text>
+  <text class="label" x="152" y="90">30</text>
+  <text class="label" x="200" y="90">30</text>
+  <text class="label dim" x="258" y="90">0</text>
+  <text class="label" x="28" y="115">1 March</text>
+  <text class="label" x="94" y="115">door</text>
+  <text class="label" x="152" y="115">10</text>
+  <text class="label dim" x="200" y="115">0</text>
+  <text class="label" x="258" y="115">10</text>
+  <text class="label" x="28" y="140">2 March</text>
+  <text class="label" x="94" y="140">online</text>
+  <text class="label" x="152" y="140">50</text>
+  <text class="label" x="200" y="140">50</text>
+  <text class="label dim" x="258" y="140">0</text>
+  <text class="label" x="28" y="165">2 March</text>
+  <text class="label" x="94" y="165">door</text>
+  <text class="label" x="152" y="165">20</text>
+  <text class="label dim" x="200" y="165">0</text>
+  <text class="label" x="258" y="165">20</text>
+  <text class="label" x="28" y="190">3 March</text>
+  <text class="label" x="94" y="190">online</text>
+  <text class="label" x="152" y="190">40</text>
+  <text class="label" x="200" y="190">40</text>
+  <text class="label dim" x="258" y="190">0</text>
+  <text class="label" x="28" y="215">3 March</text>
+  <text class="label" x="94" y="215">door</text>
+  <text class="label" x="152" y="215">20</text>
+  <text class="label dim" x="200" y="215">0</text>
+  <text class="label" x="258" y="215">20</text>
+  <path class="line dashed" d="M190 48V223"/>
+  <circle class="badge" cx="380" cy="31" r="10"/><text class="badge-n" x="380" y="35.5">2</text>
+  <text class="label b" x="396" y="36">sum per day</text>
+  <rect class="box" x="370" y="48" width="170" height="100"/>
+  <rect x="372" y="74" width="166" height="23" fill="#fbe7a6"/>
+  <rect x="372" y="124" width="166" height="23" fill="#fbe7a6"/>
+  <path class="line" d="M370 73H540"/>
+  <text class="label b" x="378" y="65">day</text>
+  <text class="label b" x="444" y="65">online</text>
+  <text class="label b" x="502" y="65">door</text>
+  <text class="label" x="378" y="90">1 March</text>
+  <text class="label" x="444" y="90">30</text>
+  <text class="label" x="502" y="90">10</text>
+  <text class="label" x="378" y="115">2 March</text>
+  <text class="label" x="444" y="115">50</text>
+  <text class="label" x="502" y="115">20</text>
+  <text class="label" x="378" y="140">3 March</text>
+  <text class="label" x="444" y="140">40</text>
+  <text class="label" x="502" y="140">20</text>
+  <polyline class="line" points="300,98 370,86" marker-end="url(#sql-case-arrow)"/>
+  <polyline class="line" points="300,148 335,148 335,111 370,111" marker-end="url(#sql-case-arrow)"/>
+  <polyline class="line" points="300,198 350,198 350,136 370,136" marker-end="url(#sql-case-arrow)"/>
+  <text class="caption" x="280" y="297">Fig. 6.  One column per type, one row per day.</text>
+</svg>

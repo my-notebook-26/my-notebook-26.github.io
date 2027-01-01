@@ -11,11 +11,11 @@
 </head>
 <body class="notes">
 <div class="board">
-<nav><a href="index.html">All topics</a><a href="docker.html" aria-current=page>Notes</a><a href="docker-questions.html">Questions</a><span>3 of 7</span></nav>
+<nav><a href="index.html">All topics</a><a href="docker.html" aria-current=page>Notes</a><a href="docker-questions.html">Questions</a><span>3 of 8</span></nav>
 <main>
 <section class="split"><h1 id="docker"><span class="n">3</span> <span>Docker</span></h1>
 <p class="jump"><a href="#1-layers-and-cache">1. Layers and cache</a> <a href="#2-volume">2. Volume</a> <a href="#3-network-and-ports">3. Network and ports</a> <a href="#4-docker-compose">4. Docker Compose</a> <a href="#5-two-stage-build">5. Two-stage build</a> <a href="#finding-a-problem">Finding a problem</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
-<p class="meta">Level: Beginner (the two-stage build is the most advanced part) · Documented for: Docker Engine with Compose v2 (<code>docker compose</code>), python:3.11-slim, redis:7 · Last checked: 2027-01-01<br>Sources: <a href="https://docs.docker.com/reference/dockerfile/">Dockerfile reference</a>, <a href="https://docs.docker.com/engine/storage/volumes/">Volumes</a>, <a href="https://docs.docker.com/reference/compose-file/">Compose file reference</a>, <a href="https://docs.docker.com/build/building/multi-platform/">Multi-platform builds</a> (official docs)</p>
+<p class="meta">Documented for: Docker Engine with Compose v2 (<code>docker compose</code>), python:3.11-slim, redis:7 · Last checked: 2027-01-01<br>Sources: <a href="https://docs.docker.com/reference/dockerfile/">Dockerfile reference</a>, <a href="https://docs.docker.com/engine/storage/volumes/">Volumes</a>, <a href="https://docs.docker.com/reference/compose-file/">Compose file reference</a>, <a href="https://docs.docker.com/build/building/multi-platform/">Multi-platform builds</a> (official docs)</p>
 <p class="lead"><strong>Docker packs an app with everything it needs into an image, and runs that image as a container: an isolated process.</strong></p>
 <div class="figs"><p><img alt="A Dockerfile becomes an image, and the image starts containers" src="diagrams/docker-overview.svg" /></p>
 </div>
@@ -307,7 +307,7 @@ CMD [&quot;uvicorn&quot;, &quot;main:app&quot;, &quot;--host&quot;, &quot;0.0.0.
 </tr>
 </tbody>
 </table></div></section>
-<nav class="pager" aria-label="Previous and next topic"><a class="prev" href="celery.html">← Celery</a><a class="next" href="postgresql.html">PostgreSQL →</a></nav>
+<nav class="pager" aria-label="Previous and next topic"><a class="prev" href="celery.html">← Celery</a><a class="next" href="sql.html">SQL →</a></nav>
 <p class="meta">Written with AI help and checked against official docs.</p>
 </main>
 <div class="ledge" aria-hidden="true"><i></i><i class="y"></i><i class="p"></i></div>

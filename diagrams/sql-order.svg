@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" width="560" height="440" role="img" aria-labelledby="sql-order-title sql-order-desc">
+  <title id="sql-order-title">The order of a query, followed with real rows</title>
+  <desc id="sql-order-desc">FROM gives 7 players. WHERE removes Farah. GROUP BY makes two groups. HAVING keeps the group of team 1. SELECT calculates the output. ORDER BY sorts and LIMIT cuts.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+    .b { font-weight: bold; }
+    .big { font-size: 16px; font-weight: bold; }
+    .dim { opacity: .38; }
+    .badge { fill: #d42a20; }
+    .badge-n { font-size: 13px; font-weight: bold; text-anchor: middle; fill: #fff; }
+  </style>
+  <defs>
+    <marker id="sql-order-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="560" height="440"/>
+  <circle class="badge" cx="30" cy="42" r="10"/><text class="badge-n" x="30" y="46.5">1</text>
+  <rect class="box" x="50" y="22" width="100" height="38"/>
+  <text class="label mid b" x="100" y="46">FROM</text>
+  <text class="label" x="410" y="46">7 players</text>
+  <circle class="badge" cx="30" cy="95" r="10"/><text class="badge-n" x="30" y="99.5">2</text>
+  <rect class="box" x="50" y="75" width="100" height="38"/>
+  <text class="label mid b" x="100" y="99">WHERE</text>
+  <polyline class="line" points="100,60 100,75" marker-end="url(#sql-order-arrow)"/>
+  <text class="label" x="410" y="99">Farah has no team</text>
+  <circle class="badge" cx="30" cy="148" r="10"/><text class="badge-n" x="30" y="152.5">3</text>
+  <rect class="box" x="50" y="128" width="100" height="38"/>
+  <text class="label mid b" x="100" y="152">GROUP BY</text>
+  <polyline class="line" points="100,113 100,128" marker-end="url(#sql-order-arrow)"/>
+  <text class="label" x="410" y="152">one box per team</text>
+  <circle class="badge" cx="30" cy="201" r="10"/><text class="badge-n" x="30" y="205.5">4</text>
+  <rect class="box" x="50" y="181" width="100" height="38"/>
+  <text class="label mid b" x="100" y="205">HAVING</text>
+  <polyline class="line" points="100,166 100,181" marker-end="url(#sql-order-arrow)"/>
+  <text class="label" x="410" y="205">average above 60</text>
+  <circle class="badge" cx="30" cy="254" r="10"/><text class="badge-n" x="30" y="258.5">5</text>
+  <rect class="box key" x="50" y="234" width="100" height="38"/>
+  <text class="label mid b" x="100" y="258">SELECT</text>
+  <polyline class="line" points="100,219 100,234" marker-end="url(#sql-order-arrow)"/>
+  <text class="label" x="410" y="258">build the columns</text>
+  <circle class="badge" cx="30" cy="307" r="10"/><text class="badge-n" x="30" y="311.5">6</text>
+  <rect class="box" x="50" y="287" width="100" height="38"/>
+  <text class="label mid b" x="100" y="311">ORDER BY</text>
+  <polyline class="line" points="100,272 100,287" marker-end="url(#sql-order-arrow)"/>
+  <text class="label" x="410" y="311">sort the rows</text>
+  <circle class="badge" cx="30" cy="360" r="10"/><text class="badge-n" x="30" y="364.5">7</text>
+  <rect class="box" x="50" y="340" width="100" height="38"/>
+  <text class="label mid b" x="100" y="364">LIMIT</text>
+  <polyline class="line" points="100,325 100,340" marker-end="url(#sql-order-arrow)"/>
+  <text class="label" x="410" y="364">cut</text>
+  <rect class="box" x="180" y="28" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="193" y="46">A</text>
+  <rect class="box" x="210" y="28" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="223" y="46">B</text>
+  <rect class="box" x="240" y="28" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="253" y="46">C</text>
+  <rect class="box" x="270" y="28" width="26" height="26" style="fill:#cfe0f2"/>
+  <text class="label mid" x="283" y="46">D</text>
+  <rect class="box" x="300" y="28" width="26" height="26" style="fill:#cfe0f2"/>
+  <text class="label mid" x="313" y="46">E</text>
+  <rect class="box" x="330" y="28" width="26" height="26" style="fill:#f0ead8"/>
+  <text class="label mid" x="343" y="46">F</text>
+  <rect class="box" x="360" y="28" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="373" y="46">G</text>
+  <rect class="box" x="180" y="81" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="193" y="99">A</text>
+  <rect class="box" x="210" y="81" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="223" y="99">B</text>
+  <rect class="box" x="240" y="81" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="253" y="99">C</text>
+  <rect class="box" x="270" y="81" width="26" height="26" style="fill:#cfe0f2"/>
+  <text class="label mid" x="283" y="99">D</text>
+  <rect class="box" x="300" y="81" width="26" height="26" style="fill:#cfe0f2"/>
+  <text class="label mid" x="313" y="99">E</text>
+  <rect class="box" x="330" y="81" width="26" height="26" style="fill:#f0ead8;opacity:.4"/>
+  <text class="label mid" x="343" y="99">F</text>
+  <path class="line key" d="M329 108L357 80"/>
+  <rect class="box" x="360" y="81" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="373" y="99">G</text>
+  <rect class="line" x="175" y="129" width="126" height="36" rx="6"/>
+  <rect class="box" x="180" y="134" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="193" y="152">A</text>
+  <rect class="box" x="210" y="134" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="223" y="152">B</text>
+  <rect class="box" x="240" y="134" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="253" y="152">C</text>
+  <rect class="box" x="270" y="134" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="283" y="152">G</text>
+  <rect class="line" x="315" y="129" width="66" height="36" rx="6"/>
+  <rect class="box" x="320" y="134" width="26" height="26" style="fill:#cfe0f2"/>
+  <text class="label mid" x="333" y="152">D</text>
+  <rect class="box" x="350" y="134" width="26" height="26" style="fill:#cfe0f2"/>
+  <text class="label mid" x="363" y="152">E</text>
+  <rect class="line" x="175" y="182" width="126" height="36" rx="6"/>
+  <rect class="box" x="180" y="187" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="193" y="205">A</text>
+  <rect class="box" x="210" y="187" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="223" y="205">B</text>
+  <rect class="box" x="240" y="187" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="253" y="205">C</text>
+  <rect class="box" x="270" y="187" width="26" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid" x="283" y="205">G</text>
+  <rect class="line" x="315" y="182" width="66" height="36" rx="6" opacity=".4"/>
+  <rect class="box" x="320" y="187" width="26" height="26" style="fill:#cfe0f2;opacity:.4"/>
+  <text class="label mid" x="333" y="205">D</text>
+  <path class="line key" d="M319 214L347 186"/>
+  <rect class="box" x="350" y="187" width="26" height="26" style="fill:#cfe0f2;opacity:.4"/>
+  <text class="label mid" x="363" y="205">E</text>
+  <path class="line key" d="M349 214L377 186"/>
+  <rect class="box" x="175" y="237" width="126" height="32" style="fill:#f8d5cd"/>
+  <text class="label mid b" x="238.0" y="258.0">team 1: 72.5</text>
+  <rect class="box" x="175" y="290" width="126" height="32" style="fill:#f8d5cd"/>
+  <text class="label mid b" x="238.0" y="311.0">team 1: 72.5</text>
+  <rect class="box" x="175" y="343" width="126" height="32" style="fill:#f8d5cd"/>
+  <text class="label mid b" x="238.0" y="364.0">team 1: 72.5</text>
+  <text class="caption" x="280" y="422">Fig. 7.  The logical order, with the rows left after each step.</text>
+</svg>

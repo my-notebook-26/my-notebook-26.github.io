@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 265" width="560" height="265" role="img" aria-labelledby="sql-subquery-title sql-subquery-desc">
+  <title id="sql-subquery-title">A subquery as a number line</title>
+  <desc id="sql-subquery-desc">The inner query gives the average 62.9. The outer query keeps the players to the right of it: Ben, Chen and Asha.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+    .b { font-weight: bold; }
+    .big { font-size: 16px; font-weight: bold; }
+    .dim { opacity: .38; }
+    .badge { fill: #d42a20; }
+    .badge-n { font-size: 13px; font-weight: bold; text-anchor: middle; fill: #fff; }
+  </style>
+  <defs>
+    <marker id="sql-subquery-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="560" height="265"/>
+  <rect x="263.2" y="50" width="276.8" height="130" fill="#fbe7a6"/>
+  <path class="line" d="M30 180H540"/>
+  <path class="line" d="M80 176V184"/>
+  <text class="label mid" x="80" y="202">40</text>
+  <path class="line" d="M160 176V184"/>
+  <text class="label mid" x="160" y="202">50</text>
+  <path class="line" d="M240 176V184"/>
+  <text class="label mid" x="240" y="202">60</text>
+  <path class="line" d="M320 176V184"/>
+  <text class="label mid" x="320" y="202">70</text>
+  <path class="line" d="M400 176V184"/>
+  <text class="label mid" x="400" y="202">80</text>
+  <path class="line" d="M480 176V184"/>
+  <text class="label mid" x="480" y="202">90</text>
+  <rect class="box" x="59" y="145" width="42" height="26" style="fill:#f0ead8"/>
+  <text class="label mid b" x="80.0" y="163.0">Farah</text>
+  <rect class="box" x="139" y="145" width="42" height="26" style="fill:#cfe0f2"/>
+  <text class="label mid b" x="160.0" y="163.0">Eli</text>
+  <rect class="box" x="219" y="145" width="42" height="26" style="fill:#cfe0f2"/>
+  <text class="label mid b" x="240.0" y="163.0">Dina</text>
+  <rect class="box" x="219" y="111" width="42" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid b" x="240.0" y="129.0">Gita</text>
+  <rect class="box" x="299" y="145" width="42" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid b" x="320.0" y="163.0">Ben</text>
+  <rect class="box" x="299" y="111" width="42" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid b" x="320.0" y="129.0">Chen</text>
+  <rect class="box" x="459" y="145" width="42" height="26" style="fill:#f8d5cd"/>
+  <text class="label mid b" x="480.0" y="163.0">Asha</text>
+  <path class="line key" stroke-width="3" d="M263.2 44V188"/>
+  <circle class="badge" cx="130" cy="31" r="10"/><text class="badge-n" x="130" y="35.5">1</text>
+  <text class="label b" x="146" y="36">average = 62.9</text>
+  <circle class="badge" cx="340" cy="31" r="10"/><text class="badge-n" x="340" y="35.5">2</text>
+  <text class="label b" x="356" y="36">score &gt; 62.9: stays</text>
+  <text class="label end" x="530" y="222">score</text>
+  <text class="caption" x="280" y="247">Fig. 8.  The inner query gives one value, the outer query compares with it.</text>
+</svg>

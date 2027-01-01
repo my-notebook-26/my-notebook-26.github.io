@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 315" width="560" height="315" role="img" aria-labelledby="sql-self-join-title sql-self-join-desc">
+  <title id="sql-self-join-title">How a self join works</title>
+  <desc id="sql-self-join-desc">The table players is used twice. The value of invited_by in the first copy is looked up as id in the second copy. Eli has 4, id 4 is Dina.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+    .b { font-weight: bold; }
+    .big { font-size: 16px; font-weight: bold; }
+    .dim { opacity: .38; }
+    .badge { fill: #d42a20; }
+    .badge-n { font-size: 13px; font-weight: bold; text-anchor: middle; fill: #fff; }
+  </style>
+  <defs>
+    <marker id="sql-self-join-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="560" height="315"/>
+  <circle class="badge" cx="30" cy="31" r="10"/><text class="badge-n" x="30" y="35.5">1</text>
+  <text class="label b" x="46" y="36">players p</text>
+  <rect class="box" x="20" y="48" width="145" height="200"/>
+  <rect x="22" y="174" width="141" height="23" fill="#fbe7a6"/>
+  <path class="line" d="M20 73H165"/>
+  <text class="label b" x="28" y="65">name</text>
+  <text class="label b" x="88" y="65">invited_by</text>
+  <text class="label" x="28" y="90">Asha</text>
+  <text class="label red" x="88" y="90">NULL</text>
+  <text class="label" x="28" y="115">Ben</text>
+  <text class="label" x="88" y="115">1</text>
+  <text class="label" x="28" y="140">Chen</text>
+  <text class="label" x="88" y="140">1</text>
+  <text class="label" x="28" y="165">Dina</text>
+  <text class="label" x="88" y="165">1</text>
+  <text class="label" x="28" y="190">Eli</text>
+  <text class="label" x="88" y="190">4</text>
+  <text class="label" x="28" y="215">Farah</text>
+  <text class="label" x="88" y="215">1</text>
+  <text class="label" x="28" y="240">Gita</text>
+  <text class="label" x="88" y="240">2</text>
+  <circle class="badge" cx="255" cy="31" r="10"/><text class="badge-n" x="255" y="35.5">2</text>
+  <text class="label b" x="271" y="36">players i</text>
+  <rect class="box" x="245" y="48" width="100" height="200"/>
+  <rect x="247" y="149" width="96" height="23" fill="#fbe7a6"/>
+  <path class="line" d="M245 73H345"/>
+  <text class="label b" x="253" y="65">id</text>
+  <text class="label b" x="288" y="65">name</text>
+  <text class="label" x="253" y="90">1</text>
+  <text class="label" x="288" y="90">Asha</text>
+  <text class="label" x="253" y="115">2</text>
+  <text class="label" x="288" y="115">Ben</text>
+  <text class="label" x="253" y="140">3</text>
+  <text class="label" x="288" y="140">Chen</text>
+  <text class="label" x="253" y="165">4</text>
+  <text class="label" x="288" y="165">Dina</text>
+  <text class="label" x="253" y="190">5</text>
+  <text class="label" x="288" y="190">Eli</text>
+  <text class="label" x="253" y="215">6</text>
+  <text class="label" x="288" y="215">Farah</text>
+  <text class="label" x="253" y="240">7</text>
+  <text class="label" x="288" y="240">Gita</text>
+  <circle class="badge" cx="405" cy="31" r="10"/><text class="badge-n" x="405" y="35.5">3</text>
+  <text class="label b" x="421" y="36">result</text>
+  <rect class="box" x="395" y="48" width="147" height="200"/>
+  <rect x="397" y="174" width="143" height="23" fill="#fbe7a6"/>
+  <path class="line" d="M395 73H542"/>
+  <text class="label b" x="403" y="65">player</text>
+  <text class="label b" x="465" y="65">invited_by</text>
+  <text class="label" x="403" y="90">Asha</text>
+  <text class="label red" x="465" y="90">NULL</text>
+  <text class="label" x="403" y="115">Ben</text>
+  <text class="label" x="465" y="115">Asha</text>
+  <text class="label" x="403" y="140">Chen</text>
+  <text class="label" x="465" y="140">Asha</text>
+  <text class="label" x="403" y="165">Dina</text>
+  <text class="label" x="465" y="165">Asha</text>
+  <text class="label" x="403" y="190">Eli</text>
+  <text class="label" x="465" y="190">Dina</text>
+  <text class="label" x="403" y="215">Farah</text>
+  <text class="label" x="465" y="215">Asha</text>
+  <text class="label" x="403" y="240">Gita</text>
+  <text class="label" x="465" y="240">Ben</text>
+  <path class="line" d="M165 110C205.0 110 205.0 85 245 85" style="stroke:#9a948a"/><circle cx="245" cy="85" r="3.5"/>
+  <path class="line" d="M165 135C205.0 135 205.0 85 245 85" style="stroke:#9a948a"/><circle cx="245" cy="85" r="3.5"/>
+  <path class="line" d="M165 160C205.0 160 205.0 85 245 85" style="stroke:#9a948a"/><circle cx="245" cy="85" r="3.5"/>
+  <path class="line" d="M165 185C205.0 185 205.0 160 245 160" style="stroke:#d42a20"/><circle cx="245" cy="160" r="3.5"/>
+  <path class="line" d="M165 210C205.0 210 205.0 85 245 85" style="stroke:#9a948a"/><circle cx="245" cy="85" r="3.5"/>
+  <path class="line" d="M165 235C205.0 235 205.0 110 245 110" style="stroke:#9a948a"/><circle cx="245" cy="110" r="3.5"/>
+  <polyline class="line" points="345,160 370,160 370,185 395,185" marker-end="url(#sql-self-join-arrow)"/>
+  <text class="label" x="20" y="268">Asha has no inviter, so no line.</text>
+  <text class="caption" x="280" y="297">Fig. 4.  invited_by of one row is the id of another row.</text>
+</svg>

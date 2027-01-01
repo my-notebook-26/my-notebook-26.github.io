@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="notes sql">
+<div class="board">
+<nav><a href="index.html">All topics</a><a href="sql.html" aria-current=page>Notes</a><a href="sql-questions.html">Questions</a><span>4 of 8</span></nav>
+<main>
+<section class="split"><h1 id="sql"><span class="n">4</span> <span>SQL</span></h1>
+<p class="jump"><a href="#1-filter-and-sort">1. Filter and sort</a> <a href="#2-joins">2. Joins</a> <a href="#3-self-join">3. Self join</a> <a href="#4-group-by-and-having">4. GROUP BY and HAVING</a> <a href="#5-case">5. CASE</a> <a href="#6-order-of-execution">6. Order of execution</a> <a href="#7-subquery">7. Subquery</a> <a href="#8-exists">8. EXISTS</a> <a href="#9-cte-with">9. CTE (WITH)</a> <a href="#10-window-functions">10. Window functions</a> <a href="#11-row_number-rank-dense_rank">11. ROW_NUMBER, RANK, DENSE_RANK</a> <a href="#12-top-n-per-group">12. Top N per group</a> <a href="#13-running-total-lag-lead">13. Running total, LAG, LEAD</a> <a href="#14-duplicates-and-unique">14. Duplicates and UNIQUE</a> <a href="#15-union-and-union-all">15. UNION and UNION ALL</a></p>
+<p class="meta">Documented for: PostgreSQL 16, every query on this page was run on it · Last checked: 2027-01-01<br>Sources: <a href="https://www.postgresql.org/docs/current/sql-select.html">SELECT</a>, <a href="https://www.postgresql.org/docs/current/tutorial-window.html">Window functions</a>, <a href="https://www.postgresql.org/docs/current/queries-with.html">WITH queries</a> (official docs)</p>
+<p class="lead"><strong>SQL is declarative: a query describes the result, and the database decides how to get it.</strong></p>
+<div class="figs"><p><img alt="Seven players and three teams; the row colour is the team" src="diagrams/sql-tables.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li>All examples use these tables, plus <code>tickets</code> and <code>signups</code>. The row colour is the team.</li>
+<li>Numbers in a diagram match the comments in the query.</li>
+<li>Indexes, transactions and locks: <a href="postgresql.html">PostgreSQL</a>.</li>
+</ul>
+</div><div class="code"></div></div></section>
+<section class="split"><h2 id="1-filter-and-sort"><span class="n">1</span> <span>Filter and sort</span></h2>
+<p class="lead"><strong><code>WHERE</code> filters rows, <code>ORDER BY</code> sorts them, <code>LIMIT</code> returns the first n.</strong></p>
+<div class="figs"><p><img alt="WHERE removes Farah, ORDER BY sorts by score, LIMIT keeps three rows" src="diagrams/sql-filter.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li><code>= NULL</code> is never true. Use <code>IS NULL</code>.</li>
+<li>Without <code>ORDER BY</code>, the row order is not guaranteed.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">-- three best players
+SELECT name, score
+FROM players
+WHERE score &gt;= 50              -- 1
+ORDER BY score DESC, name      -- 2
+LIMIT 3;                       -- 3
+</code></pre></div></div></section>
+<section class="split"><h2 id="2-joins"><span class="n">2</span> <span>Joins</span></h2>
+<p class="lead"><strong>A join combines rows of two tables on a key; the join type decides what happens to rows without a match.</strong></p>
+<div class="figs"><p><img alt="Lines connect each player to a team; Farah and Green have no partner" src="diagrams/sql-joins.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li><code>JOIN</code> is <code>INNER JOIN</code>. <code>CROSS JOIN</code> returns every combination.</li>
+<li>Rows without a match: <code>LEFT JOIN … WHERE t.id IS NULL</code> (<strong>anti join</strong>).</li>
+<li>A filter such as <code>t.name = 'Red'</code> belongs in <code>ON</code>. In <code>WHERE</code>, it turns the <code>LEFT JOIN</code> into an <code>INNER JOIN</code>.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">-- every player with the team, if any
+SELECT p.name AS player, t.name AS team
+FROM players p                          -- left
+LEFT JOIN teams t ON t.id = p.team_id;  -- right
+</code></pre></div></div></section>
+<section class="split"><h2 id="3-self-join"><span class="n">3</span> <span>Self join</span></h2>
+<p class="lead"><strong>A self join joins a table to itself, for rows that reference other rows of the same table.</strong></p>
+<div class="figs"><p><img alt="Lines from invited_by to id; Eli has 4, and player 4 is Dina" src="diagrams/sql-self-join.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li>Typical use: employee and manager, category and parent.</li>
+<li><code>LEFT JOIN</code> keeps the row at the top, which has no parent.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">-- each player with the inviter
+SELECT p.name AS player, i.name AS invited_by   -- 3
+FROM players p                                  -- 1
+LEFT JOIN players i ON i.id = p.invited_by;     -- 2
+</code></pre></div></div></section>
+<section class="split"><h2 id="4-group-by-and-having"><span class="n">4</span> <span>GROUP BY and HAVING</span></h2>
+<p class="lead"><strong><code>GROUP BY</code> returns one row per group; <code>WHERE</code> filters rows before grouping, <code>HAVING</code> filters groups after it.</strong></p>
+<div class="figs"><p><img alt="Six players go into two groups, and HAVING removes team 2" src="diagrams/sql-group-by.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li>Every selected column must be grouped or aggregated (<code>count</code>, <code>sum</code>, <code>avg</code>, <code>min</code>, <code>max</code>).</li>
+<li><code>count(*)</code> counts rows, <code>count(team_id)</code> skips <code>NULL</code>, <code>count(DISTINCT team_id)</code> counts different values.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">-- teams with an average above 60
+SELECT team_id, avg(score) AS average
+FROM players
+WHERE team_id IS NOT NULL      -- 1
+GROUP BY team_id               -- 2
+HAVING avg(score) &gt; 60;        -- 3
+</code></pre></div></div></section>
+<section class="split"><h2 id="5-case"><span class="n">5</span> <span>CASE</span></h2>
+<p class="lead"><strong><code>CASE</code> is a conditional expression; inside an aggregate it turns rows into columns (pivot).</strong></p>
+<div class="figs"><p><img alt="CASE writes each number in the column online or door, then sum adds them per day" src="diagrams/sql-case.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li>Without <code>ELSE</code>, the result is <code>NULL</code>.</li>
+<li>PostgreSQL also has <code>sum(sold) FILTER (WHERE type = 'online')</code>.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">-- tickets per day and type
+SELECT day,
+    sum(CASE WHEN type = 'online' THEN sold ELSE 0 END) AS online,
+    sum(CASE WHEN type = 'door' THEN sold ELSE 0 END) AS door
+FROM tickets
+GROUP BY day
+ORDER BY day;
+</code></pre></div></div></section>
+<section class="split"><h2 id="6-order-of-execution"><span class="n">6</span> <span>Order of execution</span></h2>
+<p class="lead"><strong>The logical order is not the written order: <code>SELECT</code> is fifth.</strong></p>
+<div class="figs"><p><img alt="The query from FROM to LIMIT, with the players that are left after each step" src="diagrams/sql-order.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li><code>WHERE</code> cannot use aggregates (step 3) or <code>SELECT</code> aliases (step 5). <code>ORDER BY</code> can use both.</li>
+<li>Window functions are calculated in step 5, <code>DISTINCT</code> right after it.</li>
+<li>The planner may execute it differently, with the same result.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">SELECT team_id, avg(score) AS average   -- 5
+FROM players                            -- 1
+WHERE team_id IS NOT NULL               -- 2
+GROUP BY team_id                        -- 3
+HAVING avg(score) &gt; 60                  -- 4
+ORDER BY average DESC                   -- 6
+LIMIT 1;                                -- 7
+</code></pre></div></div></section>
+<section class="split"><h2 id="7-subquery"><span class="n">7</span> <span>Subquery</span></h2>
+<p class="lead"><strong>A subquery is a query inside another query.</strong></p>
+<div class="figs"><p><img alt="A number line with all scores; the average 62.9 divides it" src="diagrams/sql-subquery.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li>After <code>=</code> or <code>&gt;</code> it must return one value. For a list, use <code>IN</code>.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">-- players above the overall average
+SELECT name, score
+FROM players
+WHERE score &gt; (                         -- 2
+    SELECT avg(score) FROM players      -- 1
+);
+</code></pre></div></div></section>
+<section class="split"><h2 id="8-exists"><span class="n">8</span> <span>EXISTS</span></h2>
+<p class="lead"><strong><code>EXISTS</code> is true as soon as the subquery finds one row.</strong></p>
+<div class="figs"><p><img alt="Red and Blue find a player, Green finds nobody and stays" src="diagrams/sql-exists.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li>It uses <code>t.id</code> from the outer query: a <strong>correlated subquery</strong>.</li>
+<li><code>NOT IN</code> returns no rows if its list contains a <code>NULL</code>. <code>NOT EXISTS</code> is safe.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">-- teams without players
+SELECT t.name
+FROM teams t                            -- 1
+WHERE NOT EXISTS (                      -- 3
+    SELECT 1 FROM players p
+    WHERE p.team_id = t.id              -- 2
+);
+</code></pre></div></div></section>
+<section class="split"><h2 id="9-cte-with"><span class="n">9</span> <span>CTE (WITH)</span></h2>
+<p class="lead"><strong>A CTE (Common Table Expression) is a named subquery at the top of a query.</strong></p>
+<div class="figs"><p><img alt="team_avg has one average per team; it is joined to the players and compared" src="diagrams/sql-cte.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li>It can be used several times, and it can be recursive (<code>WITH RECURSIVE</code>) for trees.</li>
+<li>It is for readability. PostgreSQL normally merges a CTE that is used once into the main query.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">-- players above the average of their team
+WITH team_avg AS (                      -- 1
+    SELECT team_id, avg(score) AS average
+    FROM players
+    WHERE team_id IS NOT NULL
+    GROUP BY team_id
+)
+SELECT p.name, p.score, a.average
+FROM players p
+JOIN team_avg a ON a.team_id = p.team_id   -- 2
+WHERE p.score &gt; a.average;                 -- 3
+</code></pre></div></div></section>
+<section class="split"><h2 id="10-window-functions"><span class="n">10</span> <span>Window functions</span></h2>
+<p class="lead"><strong>A window function aggregates over related rows without merging them.</strong></p>
+<div class="figs"><p><img alt="GROUP BY returns 2 rows, the window function returns all 6 players" src="diagrams/sql-window.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li><code>OVER ()</code> without <code>PARTITION BY</code> uses all rows.</li>
+<li>Not allowed in <code>WHERE</code> or <code>HAVING</code>: wrap the query in a CTE and filter outside.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">-- each player with the team average
+SELECT name, score,
+    avg(score) OVER (PARTITION BY team_id) AS team_average
+FROM players
+WHERE team_id IS NOT NULL;
+</code></pre></div></div></section>
+<section class="split"><h2 id="11-row_number-rank-dense_rank"><span class="n">11</span> <span>ROW_NUMBER, RANK, DENSE_RANK</span></h2>
+<p class="lead"><strong>They differ only for ties: <code>ROW_NUMBER</code> ignores them, <code>RANK</code> leaves a gap, <code>DENSE_RANK</code> does not.</strong></p>
+<div class="figs"><p><img alt="Bars for 90, 70, 70 and 60 with the three numberings below" src="diagrams/sql-ranking.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li><code>ROW_NUMBER</code> needs a unique sort order, here <code>score, name</code>. Otherwise tied rows can swap places.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">-- ranking of team Red
+SELECT name, score,
+    row_number() OVER (ORDER BY score DESC, name) AS row_number,
+    rank()       OVER (ORDER BY score DESC) AS rank,
+    dense_rank() OVER (ORDER BY score DESC) AS dense_rank
+FROM players
+WHERE team_id = 1;
+</code></pre></div></div></section>
+<section class="split"><h2 id="12-top-n-per-group"><span class="n">12</span> <span>Top N per group</span></h2>
+<p class="lead"><strong>Rank inside each partition in a CTE, then filter by rank.</strong></p>
+<div class="figs"><p><img alt="Two lanes, one per team; place 2 has a red border" src="diagrams/sql-top-n.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li><code>dense_rank()</code> returns all ties, <code>row_number()</code> exactly one row.</li>
+<li><code>LIMIT 1 OFFSET 1</code> is wrong if first place is tied, and it does not work per group.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">-- second highest score per team
+WITH ranked AS (
+    SELECT name, team_id, score,
+        dense_rank() OVER (
+            PARTITION BY team_id        -- 1
+            ORDER BY score DESC         -- 2
+        ) AS place
+    FROM players
+    WHERE team_id IS NOT NULL
+)
+SELECT name, team_id, score
+FROM ranked
+WHERE place = 2;                        -- 3, top 3: &lt;= 3
+</code></pre></div></div></section>
+<section class="split"><h2 id="13-running-total-lag-lead"><span class="n">13</span> <span>Running total, LAG, LEAD</span></h2>
+<p class="lead"><strong><code>ORDER BY</code> inside <code>OVER</code> gives each row access to the rows before and after it.</strong></p>
+<div class="figs"><p><img alt="Bars that start on the total before; below, LAG copies the value of the day before" src="diagrams/sql-running-total.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li><code>LAG</code> reads the previous row, <code>LEAD</code> the next one. At the edge the result is <code>NULL</code>.</li>
+<li>Rows with equal <code>ORDER BY</code> values get the same total, unless the frame is <code>ROWS UNBOUNDED PRECEDING</code>.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">-- daily sales, total so far, change
+WITH daily AS (
+    SELECT day, sum(sold) AS sold
+    FROM tickets
+    GROUP BY day
+)
+SELECT day, sold,
+    sum(sold) OVER (ORDER BY day) AS total_so_far,    -- 1
+    lag(sold) OVER (ORDER BY day) AS day_before,      -- 2
+    sold - lag(sold) OVER (ORDER BY day) AS change    -- 3
+FROM daily
+ORDER BY day;
+</code></pre></div></div></section>
+<section class="split"><h2 id="14-duplicates-and-unique"><span class="n">14</span> <span>Duplicates and UNIQUE</span></h2>
+<p class="lead"><strong>Find duplicates with <code>GROUP BY</code>, delete all but one, then add a <code>UNIQUE</code> constraint.</strong></p>
+<div class="figs"><p><img alt="a@x.com is found twice, row 3 is deleted, and row 4 is refused" src="diagrams/sql-duplicates.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li><code>DISTINCT</code> removes duplicates only from a result, not from the table.</li>
+<li><code>UNIQUE</code> creates an index and still allows several <code>NULL</code>s.</li>
+</ul>
+
+</div><div class="code"><pre><code class="language-sql">SELECT email, count(*) AS times         -- 1
+FROM signups
+GROUP BY email
+HAVING count(*) &gt; 1;
+
+DELETE FROM signups a USING signups b   -- 2
+WHERE a.email = b.email AND a.id &gt; b.id;
+
+ALTER TABLE signups                     -- 3
+ADD CONSTRAINT signups_email_key UNIQUE (email);
+</code></pre></div></div></section>
+<section class="split"><h2 id="15-union-and-union-all"><span class="n">15</span> <span>UNION and UNION ALL</span></h2>
+<p class="lead"><strong><code>UNION</code> appends the rows of two queries and removes duplicates; <code>UNION ALL</code> keeps them.</strong></p>
+<div class="figs"><p><img alt="UNION ALL stacks five rows, UNION keeps each value once" src="diagrams/sql-union.svg" /></p>
+</div>
+<div class="text"><div class="words">
+<ul>
+<li><code>UNION ALL</code> is faster. Use it unless duplicates must go.</li>
+<li>Both queries need the same number of columns, with compatible types.</li>
+</ul>
+</div><div class="code"><pre><code class="language-sql">SELECT team_id FROM players WHERE score &gt;= 70
+UNION                                   -- or UNION ALL
+SELECT team_id FROM players WHERE score = 60;
+</code></pre></div></div></section>
+<nav class="pager" aria-label="Previous and next topic"><a class="prev" href="docker.html">← Docker</a><a class="next" href="postgresql.html">PostgreSQL →</a></nav>
+<p class="meta">Written with AI help and checked against official docs.</p>
+</main>
+<div class="ledge" aria-hidden="true"><i></i><i class="y"></i><i class="p"></i></div>
+</div>
+</body>
+</html>

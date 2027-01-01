@@ -11,11 +11,11 @@
 </head>
 <body class="notes">
 <div class="board">
-<nav><a href="index.html">All topics</a><a href="fastapi-request-flow.html" aria-current=page>Notes</a><a href="fastapi-request-flow-questions.html">Questions</a><span>6 of 7</span></nav>
+<nav><a href="index.html">All topics</a><a href="fastapi-request-flow.html" aria-current=page>Notes</a><a href="fastapi-request-flow-questions.html">Questions</a><span>7 of 8</span></nav>
 <main>
-<section class="split"><h1 id="fastapi-request-flow"><span class="n">6</span> <span>FastAPI request <em>flow</em></span></h1>
+<section class="split"><h1 id="fastapi-request-flow"><span class="n">7</span> <span>FastAPI request <em>flow</em></span></h1>
 <p class="jump"><a href="#1-middleware">1. Middleware</a> <a href="#2-router">2. Router</a> <a href="#3-dependencies">3. Dependencies</a> <a href="#4-validation">4. Validation</a> <a href="#5-route-service-repository">5. Route, service, repository</a> <a href="#6-def-or-async-def">6. def or async def</a> <a href="#7-errors">7. Errors</a> <a href="#8-work-after-the-response">8. Work after the response</a> <a href="#common-mistakes">Common mistakes</a></p>
-<p class="meta">Level: Intermediate · Documented for: FastAPI 0.115+, Pydantic 2, Python 3.10+ · Last checked: 2027-01-01<br>Sources: <a href="https://fastapi.tiangolo.com/tutorial/dependencies/">Dependencies</a>, <a href="https://fastapi.tiangolo.com/async/">Concurrency and async</a>, <a href="https://fastapi.tiangolo.com/tutorial/response-model/">Response model</a>, <a href="https://fastapi.tiangolo.com/tutorial/handling-errors/">Handling errors</a> (official docs)</p>
+<p class="meta">Documented for: FastAPI 0.115+, Pydantic 2, Python 3.10+ · Last checked: 2027-01-01<br>Sources: <a href="https://fastapi.tiangolo.com/tutorial/dependencies/">Dependencies</a>, <a href="https://fastapi.tiangolo.com/async/">Concurrency and async</a>, <a href="https://fastapi.tiangolo.com/tutorial/response-model/">Response model</a>, <a href="https://fastapi.tiangolo.com/tutorial/handling-errors/">Handling errors</a> (official docs)</p>
 <p class="lead"><strong>The request flow is the fixed order of steps between a request arriving at the server and the response leaving it.</strong></p>
 <div class="figs"><p><img alt="The steps of one request from top to bottom, with the error each step can send and its log line" src="diagrams/fastapi-request-flow-steps.svg" /></p>
 </div>

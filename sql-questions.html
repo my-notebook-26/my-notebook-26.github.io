@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="notes">
+<div class="board">
+<nav><a href="index.html">All topics</a><a href="sql.html">Notes</a><a href="sql-questions.html" aria-current=page>Questions</a><span>4 of 8</span></nav>
+<main>
+<h1 id="sql-interview-questions"><span class="n">4</span> <span>SQL interview <em>questions</em></span></h1>
+<p>To learn the topic first, read <a href="sql.html">SQL</a>. The examples use the tables from that page.</p>
+<h2 id="10-core-interview-questions">10 core interview questions</h2>
+<details>
+<summary><span class="n">1</span> <span>What is the difference between WHERE and HAVING?</span></summary>
+<p><strong><code>WHERE</code> filters rows before grouping; <code>HAVING</code> filters groups after it.</strong></p>
+<ul>
+<li><code>WHERE</code> cannot use <code>count(*)</code> or <code>avg(…)</code>, because the groups do not exist yet.</li>
+<li>Use <code>WHERE</code> whenever possible: fewer rows have to be grouped.</li>
+</ul>
+<pre><code>SELECT team_id, avg(score)
+FROM players
+WHERE team_id IS NOT NULL
+GROUP BY team_id
+HAVING avg(score) &gt; 60;</code></pre>
+</details>
+
+<details>
+<summary><span class="n">2</span> <span>What are the types of joins?</span></summary>
+<p><strong>The join type decides what happens to rows without a match.</strong></p>
+<ul>
+<li><strong>INNER:</strong> only rows with a match in both tables.</li>
+<li><strong>LEFT / RIGHT:</strong> every row of the left / right table; missing values are <code>NULL</code>.</li>
+<li><strong>FULL:</strong> every row of both tables.</li>
+<li><strong>CROSS:</strong> every row with every row, without a condition.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">3</span> <span>What is a self join, and when is it used?</span></summary>
+<p><strong>A self join joins a table to itself, for rows that point to other rows of the same table.</strong></p>
+<ul>
+<li>Examples: a person and their manager, a category and its parent, a player and who invited them.</li>
+<li>Two aliases make one table act as two.</li>
+</ul>
+<pre><code>SELECT p.name AS player, i.name AS invited_by
+FROM players p
+LEFT JOIN players i ON i.id = p.invited_by;</code></pre>
+</details>
+
+<details>
+<summary><span class="n">4</span> <span>How do you find the second highest value, also in each group?</span></summary>
+<p><strong>Rank the rows with <code>DENSE_RANK</code> in a CTE, then keep place 2.</strong></p>
+<ul>
+<li><code>PARTITION BY team_id</code> starts the ranking again for each team. Leave it out for the whole table.</li>
+<li><code>LIMIT 1 OFFSET 1</code> is wrong when two rows share first place.</li>
+</ul>
+<pre><code>WITH ranked AS (
+    SELECT name, team_id, score,
+        dense_rank() OVER (
+            PARTITION BY team_id ORDER BY score DESC
+        ) AS place
+    FROM players
+    WHERE team_id IS NOT NULL
+)
+SELECT name, team_id, score FROM ranked WHERE place = 2;</code></pre>
+</details>
+
+<details>
+<summary><span class="n">5</span> <span>What is the difference between ROW_NUMBER, RANK and DENSE_RANK?</span></summary>
+<p><strong>They differ only for equal values.</strong></p>
+<ul>
+<li>Scores 90, 70, 70, 60:</li>
+<li><code>ROW_NUMBER</code>: 1, 2, 3, 4. Always different.</li>
+<li><code>RANK</code>: 1, 2, 2, 4. Shares a number, then skips.</li>
+<li><code>DENSE_RANK</code>: 1, 2, 2, 3. Shares a number, does not skip.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">6</span> <span>What is a window function, and how is it different from GROUP BY?</span></summary>
+<p><strong>Both calculate over several rows, but <code>GROUP BY</code> returns one row per group and a window function keeps every row.</strong></p>
+<ul>
+<li><code>PARTITION BY</code> makes the groups, <code>ORDER BY</code> inside <code>OVER</code> sets the order.</li>
+<li>Used for rankings, running totals and comparing with the row before.</li>
+<li>It is not allowed in <code>WHERE</code>: put it in a CTE, then filter.</li>
+</ul>
+<pre><code>SELECT name, score,
+    avg(score) OVER (PARTITION BY team_id) AS team_average
+FROM players;</code></pre>
+</details>
+
+<details>
+<summary><span class="n">7</span> <span>How do you find and delete duplicate rows?</span></summary>
+<p><strong>Group by the column and keep groups with more than one row; then delete all but the lowest ID.</strong></p>
+<ul>
+<li>Check with a <code>SELECT</code> first, and run the <code>DELETE</code> in a transaction.</li>
+<li>Then add a <code>UNIQUE</code> constraint, so duplicates cannot come back.</li>
+</ul>
+<pre><code>SELECT email, count(*) FROM signups
+GROUP BY email HAVING count(*) &gt; 1;
+DELETE FROM signups a USING signups b
+WHERE a.email = b.email AND a.id &gt; b.id;</code></pre>
+</details>
+
+<details>
+<summary><span class="n">8</span> <span>What is the difference between UNION and UNION ALL?</span></summary>
+<p><strong><code>UNION</code> removes duplicate rows, <code>UNION ALL</code> keeps them.</strong></p>
+<ul>
+<li><code>UNION ALL</code> is faster, because it does not look for duplicates.</li>
+<li>Both queries need the same number of columns, with matching types.</li>
+<li>A join adds columns; a union adds rows.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">9</span> <span>What is a CTE, and how is it different from a subquery?</span></summary>
+<p><strong>A CTE is a named step at the top of a query; a subquery is written inside the query.</strong></p>
+<ul>
+<li>A CTE is easier to read and can be used several times in the same query.</li>
+<li>It is not automatically faster: PostgreSQL normally merges a CTE that is used once into the main query.</li>
+<li>Only a CTE can be recursive: it repeats its second part until it finds no new row. Used for trees, such as categories, managers or who invited whom:</li>
+</ul>
+<pre><code>WITH RECURSIVE tree AS (
+    SELECT id, name, 1 AS level         -- start: Asha
+    FROM players WHERE invited_by IS NULL
+    UNION ALL
+    SELECT p.id, p.name, t.level + 1    -- next level
+    FROM players p
+    JOIN tree t ON p.invited_by = t.id
+)
+SELECT name, level FROM tree;</code></pre>
+<p><img src="diagrams/sql-recursive.svg" alt="Asha invited four players, and two of them invited one more"></p>
+</details>
+
+<details>
+<summary><span class="n">10</span> <span>What is the difference between DISTINCT, GROUP BY and UNIQUE?</span></summary>
+<p><strong><code>DISTINCT</code> removes duplicates from a result, <code>GROUP BY</code> makes groups to calculate with, and <code>UNIQUE</code> forbids duplicates in the table.</strong></p>
+<ul>
+<li><code>SELECT DISTINCT score</code>: each score once.</li>
+<li><code>GROUP BY score</code> with <code>count(*)</code>: each score and how often it occurs.</li>
+<li><code>UNIQUE (email)</code>: the database refuses a second row with the same email. Several <code>NULL</code>s are still allowed.</li>
+</ul>
+</details>
+
+<h2 id="5-practice-situations">5 practice situations</h2>
+<details>
+<summary><span class="n">11</span> <span>Show all teams that have no players. The query with NOT IN returns nothing. Why?</span></summary>
+<p><strong>The list contains a <code>NULL</code>, so <code>NOT IN</code> is never true; use <code>NOT EXISTS</code>.</strong></p>
+<ul>
+<li>SQL cannot know whether an ID is different from an unknown value, so the result is <code>NULL</code>, and <code>WHERE</code> drops the row.</li>
+<li>A <code>LEFT JOIN</code> with <code>WHERE p.id IS NULL</code> also works.</li>
+</ul>
+<pre><code>SELECT t.name
+FROM teams t
+WHERE NOT EXISTS (
+    SELECT 1 FROM players p WHERE p.team_id = t.id
+);</code></pre>
+</details>
+
+<details>
+<summary><span class="n">12</span> <span>A LEFT JOIN should list all players, but players without a team are missing. Why?</span></summary>
+<p><strong>A condition on the right table in <code>WHERE</code> removes the rows that the <code>LEFT JOIN</code> kept.</strong></p>
+<ul>
+<li>Without a match, <code>t.name</code> is <code>NULL</code>, so <code>WHERE t.name = 'Red'</code> is not true.</li>
+<li>Put the condition in <code>ON</code>.</li>
+</ul>
+<pre><code>SELECT p.name, t.name
+FROM players p
+LEFT JOIN teams t ON t.id = p.team_id AND t.name = 'Red';</code></pre>
+</details>
+
+<details>
+<summary><span class="n">13</span> <span>Show the tickets sold per day, the total so far and the change from the day before. How?</span></summary>
+<p><strong>Add up per day first, then use <code>sum() OVER</code> and <code>lag() OVER</code>.</strong></p>
+<ul>
+<li>The first day has no day before, so its change is <code>NULL</code>.</li>
+<li><code>LAG</code> reads the row before, not the calendar day before. Missing days must be filled in first, for example with <code>generate_series</code>.</li>
+</ul>
+<pre><code>WITH daily AS (
+    SELECT day, sum(sold) AS sold FROM tickets GROUP BY day
+)
+SELECT day, sold,
+    sum(sold) OVER (ORDER BY day) AS total_so_far,
+    sold - lag(sold) OVER (ORDER BY day) AS change
+FROM daily;</code></pre>
+</details>
+
+<details>
+<summary><span class="n">14</span> <span>Find the longest run of days in a row in a list of login days. How?</span></summary>
+<p><strong>Subtract the row number from the date; days in a row give the same result, so they form a group.</strong></p>
+<ul>
+<li>Example: 1, 2, 3 and 5 March minus 1, 2, 3, 4 gives the same date three times, then another one.</li>
+<li>This pattern is called <strong>gaps and islands</strong>.</li>
+<li>It needs one row per day, so remove duplicate days first.</li>
+</ul>
+<pre><code>WITH logins (day) AS (
+    VALUES (date '2027-03-01'), ('2027-03-02'),
+           ('2027-03-03'), ('2027-03-05')
+), marked AS (
+    SELECT day, day - row_number() OVER (ORDER BY day)::int AS grp
+    FROM logins
+)
+SELECT min(day), max(day), count(*) AS days
+FROM marked
+GROUP BY grp
+ORDER BY days DESC
+LIMIT 1;</code></pre>
+</details>
+
+<details>
+<summary><span class="n">15</span> <span>After one more join, a total is too high. What happened?</span></summary>
+<p><strong>The new table has several rows per match, so each row was repeated and counted several times.</strong></p>
+<ul>
+<li>Example: an order of 100 with 3 items becomes 3 rows, and <code>sum(order_total)</code> gives 300.</li>
+<li>Fix: add up the second table in a CTE first, so it has one row per order, then join.</li>
+<li>To check, compare <code>count(*)</code> before and after the join.</li>
+<li><code>sum(DISTINCT …)</code> is not a fix: two orders with the same total would be counted once.</li>
+</ul>
+</details>
+<nav class="pager" aria-label="Previous and next topic"><a class="prev" href="docker-questions.html">← Docker</a><a class="next" href="postgresql-questions.html">PostgreSQL →</a></nav>
+<p class="meta">Written with AI help and checked against official docs.</p>
+</main>
+<div class="ledge" aria-hidden="true"><i></i><i class="y"></i><i class="p"></i></div>
+</div>
+</body>
+</html>

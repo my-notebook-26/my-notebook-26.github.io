@@ -11,11 +11,11 @@
 </head>
 <body class="notes">
 <div class="board">
-<nav><a href="index.html">All topics</a><a href="redis.html" aria-current=page>Notes</a><a href="redis-questions.html">Questions</a><span>1 of 7</span></nav>
+<nav><a href="index.html">All topics</a><a href="redis.html" aria-current=page>Notes</a><a href="redis-questions.html">Questions</a><span>1 of 8</span></nav>
 <main>
 <section class="split"><h1 id="redis"><span class="n">1</span> <span>Redis</span></h1>
 <p class="jump"><a href="#1-cache">1. Cache</a> <a href="#2-rate-limit">2. Rate limit</a> <a href="#3-job-queue">3. Job queue</a> <a href="#4-session">4. Session</a> <a href="#5-lock">5. Lock</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
-<p class="meta">Level: Intermediate (the Lock section is the hardest) · Documented for: Redis 7.0+, Python 3.10+, Celery 5 · Last checked: 2027-01-01<br>Sources: <a href="https://redis.io/docs/latest/commands/">Redis commands</a>, <a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis eviction</a>, <a href="https://docs.celeryq.dev/en/stable/getting-started/backends-and-brokers/redis.html">Celery: Using Redis</a> (official docs)</p>
+<p class="meta">Documented for: Redis 7.0+, Python 3.10+, Celery 5 · Last checked: 2027-01-01<br>Sources: <a href="https://redis.io/docs/latest/commands/">Redis commands</a>, <a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis eviction</a>, <a href="https://docs.celeryq.dev/en/stable/getting-started/backends-and-brokers/redis.html">Celery: Using Redis</a> (official docs)</p>
 <p class="lead"><strong>Redis is an in-memory key-value database (NoSQL). Its data stays in RAM, so reads and writes often take less than a millisecond.</strong></p>
 <div class="figs"><p><img alt="Redis beside the database: FastAPI and the worker use both" src="diagrams/redis-overview.svg" /></p>
 </div>

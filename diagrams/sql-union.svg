@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 315" width="560" height="315" role="img" aria-labelledby="sql-union-title sql-union-desc">
+  <title id="sql-union-title">UNION and UNION ALL</title>
+  <desc id="sql-union-desc">The first query returns team 1 three times. The second returns 2 and 1. UNION ALL stacks all five rows. UNION keeps 1 and 2 once.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+    .b { font-weight: bold; }
+    .big { font-size: 16px; font-weight: bold; }
+    .dim { opacity: .38; }
+    .badge { fill: #d42a20; }
+    .badge-n { font-size: 13px; font-weight: bold; text-anchor: middle; fill: #fff; }
+  </style>
+  <defs>
+    <marker id="sql-union-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="560" height="315"/>
+  <text class="label b" x="20" y="36">first query</text>
+  <rect class="box" x="20" y="48" width="90" height="100"/>
+  <rect x="22" y="74" width="86" height="23" fill="#f8d5cd"/>
+  <rect x="22" y="99" width="86" height="23" fill="#f8d5cd"/>
+  <rect x="22" y="124" width="86" height="23" fill="#f8d5cd"/>
+  <path class="line" d="M20 73H110"/>
+  <text class="label b" x="28" y="65">team_id</text>
+  <text class="label" x="28" y="90">1</text>
+  <text class="label" x="28" y="115">1</text>
+  <text class="label" x="28" y="140">1</text>
+  <text class="label b" x="20" y="172">second query</text>
+  <rect class="box" x="20" y="182" width="90" height="75"/>
+  <rect x="22" y="208" width="86" height="23" fill="#cfe0f2"/>
+  <rect x="22" y="233" width="86" height="23" fill="#f8d5cd"/>
+  <path class="line" d="M20 207H110"/>
+  <text class="label b" x="28" y="199">team_id</text>
+  <text class="label" x="28" y="224">2</text>
+  <text class="label" x="28" y="249">1</text>
+  <text class="label b" x="220" y="36">UNION ALL: 5 rows</text>
+  <rect class="box" x="220" y="48" width="120" height="150"/>
+  <rect x="222" y="74" width="116" height="23" fill="#f8d5cd"/>
+  <rect x="222" y="99" width="116" height="23" fill="#f8d5cd"/>
+  <rect x="222" y="124" width="116" height="23" fill="#f8d5cd"/>
+  <rect x="222" y="149" width="116" height="23" fill="#cfe0f2"/>
+  <rect x="222" y="174" width="116" height="23" fill="#f8d5cd"/>
+  <path class="line" d="M220 73H340"/>
+  <text class="label b" x="228" y="65">team_id</text>
+  <text class="label" x="228" y="90">1</text>
+  <text class="label" x="228" y="115">1</text>
+  <text class="label" x="228" y="140">1</text>
+  <text class="label" x="228" y="165">2</text>
+  <text class="label" x="228" y="190">1</text>
+  <text class="label b" x="410" y="36">UNION: 2 rows</text>
+  <rect class="box" x="410" y="48" width="120" height="75"/>
+  <rect x="412" y="74" width="116" height="23" fill="#f8d5cd"/>
+  <rect x="412" y="99" width="116" height="23" fill="#cfe0f2"/>
+  <path class="line" d="M410 73H530"/>
+  <text class="label b" x="418" y="65">team_id</text>
+  <text class="label" x="418" y="90">1</text>
+  <text class="label" x="418" y="115">2</text>
+  <polyline class="line" points="110,98 220,98" marker-end="url(#sql-union-arrow)"/>
+  <polyline class="line" points="110,212 165,212 165,160 220,160" marker-end="url(#sql-union-arrow)"/>
+  <polyline class="line" points="340,98 410,98" marker-end="url(#sql-union-arrow)"/>
+  <text class="label mid" x="375" y="88">distinct</text>
+  <text class="caption" x="280" y="297">Fig. 16.  UNION is UNION ALL without the duplicates.</text>
+</svg>

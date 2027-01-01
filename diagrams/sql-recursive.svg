@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" aria-labelledby="sql-recursive-title sql-recursive-desc">
+  <title id="sql-recursive-title">Recursive CTE</title>
+  <desc id="sql-recursive-desc">Round 1 finds Asha. Round 2 finds Ben, Chen, Dina and Farah, invited by Asha. Round 3 finds Gita, invited by Ben, and Eli, invited by Dina.</desc>
+  <style>
+    .paper { fill: #fef9ec; }
+    .box { fill: #fef9ec; stroke: #161412; stroke-width: 2.2; rx: 8px; }
+    .line { fill: none; stroke: #161412; stroke-width: 1.8; }
+    .key { stroke: #d42a20; }
+    .hatch { fill: none; stroke: #d42a20; stroke-width: 1.1; }
+    .dashed { stroke-dasharray: 5 4; }
+    .head { fill: #161412; }
+    text { font-family: Georgia, 'Times New Roman', serif; font-variant-numeric: lining-nums; fill: #161412; }
+    .name { font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .small { font-size: 14px; }
+    .red { fill: #d42a20; }
+    .sub { font-size: 12.5px; text-anchor: middle; fill: #4a463e; }
+    .label { font-size: 13px; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .caption { font-size: 14px; font-style: italic; text-anchor: middle; }
+    .b { font-weight: bold; }
+    .big { font-size: 16px; font-weight: bold; }
+    .dim { opacity: .38; }
+    .badge { fill: #d42a20; }
+    .badge-n { font-size: 13px; font-weight: bold; text-anchor: middle; fill: #fff; }
+  </style>
+  <defs>
+    <marker id="sql-recursive-arrow" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path class="head" d="M0,0.8 L8,4 L0,7.2 z"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="560" height="300"/>
+  <circle class="badge" cx="24" cy="62" r="10"/><text class="badge-n" x="24" y="66.5">1</text>
+  <circle class="badge" cx="24" cy="142" r="10"/><text class="badge-n" x="24" y="146.5">2</text>
+  <circle class="badge" cx="24" cy="222" r="10"/><text class="badge-n" x="24" y="226.5">3</text>
+  <rect class="box" x="255" y="40" width="80" height="38" style="fill:#f8d5cd"/>
+  <text class="label mid b" x="295.0" y="64.0">Asha</text>
+  <polyline class="line" points="295,78 295,98 100,98 100,120" marker-end="url(#sql-recursive-arrow)"/>
+  <rect class="box" x="60" y="120" width="80" height="38" style="fill:#f8d5cd"/>
+  <text class="label mid b" x="100.0" y="144.0">Ben</text>
+  <polyline class="line" points="295,78 295,98 225,98 225,120" marker-end="url(#sql-recursive-arrow)"/>
+  <rect class="box" x="185" y="120" width="80" height="38" style="fill:#f8d5cd"/>
+  <text class="label mid b" x="225.0" y="144.0">Chen</text>
+  <polyline class="line" points="295,78 295,98 350,98 350,120" marker-end="url(#sql-recursive-arrow)"/>
+  <rect class="box" x="310" y="120" width="80" height="38" style="fill:#cfe0f2"/>
+  <text class="label mid b" x="350.0" y="144.0">Dina</text>
+  <polyline class="line" points="295,78 295,98 475,98 475,120" marker-end="url(#sql-recursive-arrow)"/>
+  <rect class="box" x="435" y="120" width="80" height="38" style="fill:#f0ead8"/>
+  <text class="label mid b" x="475.0" y="144.0">Farah</text>
+  <polyline class="line" points="100,158 100,200" marker-end="url(#sql-recursive-arrow)"/>
+  <rect class="box" x="60" y="200" width="80" height="38" style="fill:#f8d5cd"/>
+  <text class="label mid b" x="100.0" y="224.0">Gita</text>
+  <polyline class="line" points="350,158 350,200" marker-end="url(#sql-recursive-arrow)"/>
+  <rect class="box" x="310" y="200" width="80" height="38" style="fill:#cfe0f2"/>
+  <text class="label mid b" x="350.0" y="224.0">Eli</text>
+  <text class="caption" x="280" y="282">Each round finds the players invited by the round before.</text>
+</svg>
