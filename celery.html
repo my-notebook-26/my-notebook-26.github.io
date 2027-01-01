@@ -10,7 +10,7 @@
 <nav><a href="index.html">All topics</a><a href="celery.html" aria-current=page>Notes</a><a href="celery-questions.html">Questions</a><span>2 of 7</span></nav>
 <main>
 <section class="split"><h1 id="celery"><span class="n">2</span> <span>Celery</span></h1>
-<p class="jump"><a href="#1-background-task">1. Background task</a> <a href="#2-separate-queues">2. Separate queues</a> <a href="#3-late-acknowledgement">3. Late acknowledgement</a> <a href="#4-retry">4. Retry</a> <a href="#5-scheduled-task">5. Scheduled task</a> <a href="#how-many-tasks-run-at-once">How many tasks run at once</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
+<p class="jump"><a href="#1-background-task">1. Background task</a> <a href="#2-separate-queues">2. Separate queues</a> <a href="#3-late-acknowledgement">3. Late acknowledgement</a> <a href="#4-retry">4. Retry</a> <a href="#how-many-tasks-run-at-once">How many tasks run at once</a> <a href="#5-scheduled-task">5. Scheduled task</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
 <p class="meta">Level: Intermediate · Documented for: Celery 5, Redis as broker, Python 3 · Last checked: 2027-01-01<br>Sources: <a href="https://docs.celeryq.dev/en/stable/userguide/tasks.html">Celery tasks</a>, <a href="https://docs.celeryq.dev/en/stable/userguide/workers.html">Celery workers</a>, <a href="https://docs.celeryq.dev/en/stable/userguide/configuration.html">Celery configuration</a>, <a href="https://requests.readthedocs.io/en/latest/user/quickstart/">Requests</a> (official docs)</p>
 <p class="lead"><strong>Celery is a Python task queue: it runs functions in the background, in separate worker processes.</strong></p>
 <div class="figs"><p><img alt="Celery parts: FastAPI sends a message to Redis and a worker runs it" src="diagrams/celery-overview.svg" /></p>
@@ -100,6 +100,7 @@ celery -A tasks.celery_app worker -Q emails -n email@%h
 <li>With late ack, a task can run <strong>twice</strong>, so it must be idempotent: first check if the work is already done.</li>
 <li>Two workers could check at the same moment. A <strong>unique constraint</strong> in the database stops the second save.</li>
 <li>If the visibility timeout is shorter than the task, a second worker starts it while the first still runs.</li>
+<li>Late ack alone is not a full guarantee: if a worker child process is killed, the task is still acknowledged unless <code>task_reject_on_worker_lost=True</code>, and with Redis a lost task returns only after the visibility timeout.</li>
 </ul>
 <pre><code class="language-python">celery_app.conf.update(
     task_acks_late=True,                    <span class="c"># ack after the task, not before</span>
@@ -149,32 +150,6 @@ def send_email(address: str, text: str):
         raise ValueError(f&quot;not retried: {code}&quot;)
 </code></pre>
 </div></section>
-<section class="split"><h2 id="5-scheduled-task"><span class="n">5</span> <span>Scheduled task</span></h2>
-<p class="lead"><strong>Celery beat is a separate process that sends tasks at fixed times; normal workers run them.</strong></p>
-<div class="figs"><p><img alt="Beat sends a task at 02:00 and a worker runs it" src="diagrams/celery-beat.svg" /></p>
-</div>
-<div class="text">
-<ul>
-<li>Run <strong>exactly one</strong> beat. With two, every task is sent twice. With none, nothing is sent, and no error appears.</li>
-</ul>
-<pre><code class="language-python">from celery.schedules import crontab
-
-@celery_app.task
-def delete_old_files(days: int):
-    remove_files_older_than(days)
-
-celery_app.conf.timezone = &quot;UTC&quot;
-celery_app.conf.beat_schedule = {
-    &quot;clean-up-every-night&quot;: {
-        &quot;task&quot;: &quot;tasks.delete_old_files&quot;,
-        &quot;schedule&quot;: crontab(hour=2, minute=0),
-        &quot;args&quot;: (7,),                       <span class="c"># older than 7 days</span>
-    },
-}
-</code></pre>
-<pre><code class="language-bash">celery -A tasks.celery_app beat --loglevel=info
-</code></pre>
-</div></section>
 <section class="plain"><h2 id="how-many-tasks-run-at-once">How many tasks run at once</h2>
 <p class="lead"><strong>Concurrency is how many tasks one worker runs at the same time; the pool is how it runs them.</strong></p>
 <div class="table"><table>
@@ -209,6 +184,32 @@ celery_app.conf.beat_schedule = {
 <pre><code class="language-python">@celery_app.task(soft_time_limit=540, time_limit=600)  <span class="c"># soft: error at 9 min; hard: killed at 10 min</span>
 </code></pre>
 </section>
+<section class="split"><h2 id="5-scheduled-task"><span class="n">5</span> <span>Scheduled task</span></h2>
+<p class="lead"><strong>Celery beat is a separate process that sends tasks at fixed times; normal workers run them.</strong></p>
+<div class="figs"><p><img alt="Beat sends a task at 02:00 and a worker runs it" src="diagrams/celery-beat.svg" /></p>
+</div>
+<div class="text">
+<ul>
+<li>Run <strong>exactly one</strong> beat. With two, every task is sent twice. With none, nothing is sent, and no error appears.</li>
+</ul>
+<pre><code class="language-python">from celery.schedules import crontab
+
+@celery_app.task
+def delete_old_files(days: int):
+    remove_files_older_than(days)
+
+celery_app.conf.timezone = &quot;UTC&quot;
+celery_app.conf.beat_schedule = {
+    &quot;clean-up-every-night&quot;: {
+        &quot;task&quot;: &quot;tasks.delete_old_files&quot;,
+        &quot;schedule&quot;: crontab(hour=2, minute=0),
+        &quot;args&quot;: (7,),                       <span class="c"># older than 7 days</span>
+    },
+}
+</code></pre>
+<pre><code class="language-bash">celery -A tasks.celery_app beat --loglevel=info
+</code></pre>
+</div></section>
 <section class="plain"><h2 id="when-not-to-use-it">When not to use it</h2>
 <ul>
 <li>The work takes milliseconds: do it in the request.</li>

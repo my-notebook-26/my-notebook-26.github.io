@@ -121,12 +121,12 @@ signature  made from both with the private key → the proof
 <p>How the API checks a token on every request:</p>
 <pre><code class="language-text">Authorization: Bearer &lt;token&gt;
   1. split at the dots
-  2. sign header + payload again, compare with the signature
-       different → 401   (someone changed it, e.g. &quot;role&quot;: &quot;admin&quot;)
+  2. verify the signature over header + payload with the public key
+       fails → 401   (someone changed it, e.g. &quot;role&quot;: &quot;admin&quot;)
   3. exp passed? iss and aud as expected?   no → 401
   4. read &quot;sub&quot; → user 42
 </code></pre>
-<p>Only the private key can make a matching signature, so a changed token always fails step 2.</p>
+<p>Only the private key can make a signature that the public key accepts, so a changed token always fails step 2. (With HS256 there is no key pair: the API signs header + payload again with the shared secret and compares.)</p>
 <pre><code class="language-python">claims = jwt.decode(
     token,
     public_key,
@@ -162,7 +162,7 @@ signature  made from both with the private key → the proof
 <tr>
 <td><strong>XSS</strong></td>
 <td>foreign JavaScript runs in the page and reads <code>localStorage</code></td>
-<td><code>HttpOnly</code>: JavaScript cannot read the cookie</td>
+<td><code>HttpOnly</code>: JavaScript cannot read the cookie. It can still send requests as the user, so stop the XSS itself (escape output, CSP)</td>
 </tr>
 <tr>
 <td><strong>CSRF</strong></td>

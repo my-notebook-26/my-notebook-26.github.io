@@ -45,5 +45,5 @@
   <text class="label end" x="512" y="120">2. healthy</text>
   <text class="label end" x="512" y="232">2. healthy</text>
   <text class="label mid" x="380" y="335">api and worker use the same image with a different start command.</text>
-  <text class="caption" x="380" y="372">Fig. 6.  One file and one command start everything in order.</text>
+  <text class="caption" x="380" y="372">Fig. 5.  One file and one command start everything in order.</text>
 </svg>

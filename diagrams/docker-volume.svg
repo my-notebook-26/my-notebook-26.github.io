@@ -40,5 +40,5 @@
   <text class="label mid" x="195" y="234">1. write</text>
   <polyline class="line" points="490,242 640,242 640,130" marker-end="url(#docker-volume-arrow)"/>
   <text class="label mid" x="565" y="234">2. read</text>
-  <text class="caption" x="380" y="342">Fig. 4.  The container is deleted, but the volume keeps the data.</text>
+  <text class="caption" x="380" y="342">Fig. 3.  The container is deleted, but the volume keeps the data.</text>
 </svg>

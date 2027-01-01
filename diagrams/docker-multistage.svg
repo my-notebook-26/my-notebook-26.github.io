@@ -40,5 +40,5 @@
   <text class="label mid" x="380" y="171">only /opt/venv</text>
   <text class="label mid" x="165" y="288">not in the final image</text>
   <text class="label mid" x="595" y="288">this is the final image</text>
-  <text class="caption" x="380" y="352">Fig. 3.  Two-stage build: the compilers stay behind.</text>
+  <text class="caption" x="380" y="352">Fig. 6.  Two-stage build: the compilers stay behind.</text>
 </svg>

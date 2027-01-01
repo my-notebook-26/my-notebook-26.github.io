@@ -42,5 +42,5 @@
   <text class="label mid" x="517" y="157">redis:6379</text>
   <text class="label mid" x="640" y="228">no published port:</text>
   <text class="label mid" x="640" y="246">closed to the outside</text>
-  <text class="caption" x="380" y="362">Fig. 5.  Outside: a published port. Inside: the container name.</text>
+  <text class="caption" x="380" y="362">Fig. 4.  Outside: a published port. Inside: the container name.</text>
 </svg>

@@ -10,7 +10,7 @@
 <nav><a href="index.html">All topics</a><a href="http-and-rest.html" aria-current=page>Notes</a><a href="http-and-rest-questions.html">Questions</a><span>5 of 7</span></nav>
 <main>
 <section class="split"><h1 id="http-and-rest"><span class="n">5</span> <span>HTTP and <em>REST</em></span></h1>
-<p class="jump"><a href="#1-resources-and-urls">1. Resources and URLs</a> <a href="#2-methods-and-safe-retries">2. Methods and safe retries</a> <a href="#3-status-codes">3. Status codes</a> <a href="#4-lists-pages-filters-sorting">4. Lists: pages, filters, sorting</a> <a href="#5-long-jobs">5. Long jobs</a> <a href="#6-http-caching">6. HTTP caching</a> <a href="#7-cors">7. CORS</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
+<p class="jump"><a href="#1-resources-and-urls">1. Resources and URLs</a> <a href="#2-idempotency-and-safe-retries">2. Idempotency and safe retries</a> <a href="#3-status-codes">3. Status codes</a> <a href="#4-lists-pages-filters-sorting">4. Lists: pages, filters, sorting</a> <a href="#5-long-jobs">5. Long jobs</a> <a href="#6-http-caching">6. HTTP caching</a> <a href="#7-cors">7. CORS</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
 <p class="lead"><strong>HTTP is the protocol between client and server: the client sends a request, the server sends back one response. REST is a style of API design on top of it: URLs name the data, and HTTP methods say what to do with it.</strong></p>
 <div class="figs"><p><img alt="A real request in Chrome's Network panel" src="diagrams/http-and-rest-request.png" /></p>
 </div>
@@ -107,13 +107,14 @@ def get_project(project_id: int):
 </code></pre>
 <p><strong>Version:</strong> <code>/v1</code> lets old clients keep working. Adding a field is safe; renaming or removing one needs <code>/v2</code>.</p>
 </div></section>
-<section class="split"><h2 id="2-methods-and-safe-retries"><span class="n">2</span> <span>Methods and safe retries</span></h2>
+<section class="split"><h2 id="2-idempotency-and-safe-retries"><span class="n">2</span> <span>Idempotency and safe retries</span></h2>
 <p class="lead"><strong>A method is idempotent if sending the same request twice leaves the server in the same state as sending it once.</strong></p>
 <div class="figs"><p><img alt="Idempotency key: the retry gets the first answer again" src="diagrams/http-and-rest-idempotency.svg" /></p>
 </div>
 <div class="text">
 <ul>
-<li><strong>Idempotent:</strong> <code>GET</code>, <code>PUT</code> and <code>DELETE</code>. They are safe to send again.</li>
+<li><strong>Idempotent:</strong> <code>GET</code>, <code>PUT</code> and <code>DELETE</code>. Sending them again does no extra harm.</li>
+<li><strong>Safe</strong> is stricter: the method changes nothing at all. Only <code>GET</code>, <code>HEAD</code> and <code>OPTIONS</code> are safe; <code>PUT</code> and <code>DELETE</code> are not.</li>
 <li><strong>Not idempotent:</strong> <code>POST</code> creates a second row. <code>PATCH</code> is not guaranteed: "add 1" is different each time.</li>
 </ul>
 <p>If the answer to a <code>POST</code> gets lost, the client cannot know whether it worked. So it sends an <strong>idempotency key</strong>: a random ID that stays the same on every retry.</p>

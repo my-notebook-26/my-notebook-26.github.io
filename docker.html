@@ -10,7 +10,7 @@
 <nav><a href="index.html">All topics</a><a href="docker.html" aria-current=page>Notes</a><a href="docker-questions.html">Questions</a><span>3 of 7</span></nav>
 <main>
 <section class="split"><h1 id="docker"><span class="n">3</span> <span>Docker</span></h1>
-<p class="jump"><a href="#1-layers-and-cache">1. Layers and cache</a> <a href="#2-two-stage-build">2. Two-stage build</a> <a href="#3-volume">3. Volume</a> <a href="#4-network-and-ports">4. Network and ports</a> <a href="#5-docker-compose">5. Docker Compose</a> <a href="#finding-a-problem">Finding a problem</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
+<p class="jump"><a href="#1-layers-and-cache">1. Layers and cache</a> <a href="#2-volume">2. Volume</a> <a href="#3-network-and-ports">3. Network and ports</a> <a href="#4-docker-compose">4. Docker Compose</a> <a href="#5-two-stage-build">5. Two-stage build</a> <a href="#finding-a-problem">Finding a problem</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
 <p class="meta">Level: Beginner (the two-stage build is the most advanced part) · Documented for: Docker Engine with Compose v2 (<code>docker compose</code>), python:3.11-slim, redis:7 · Last checked: 2027-01-01<br>Sources: <a href="https://docs.docker.com/reference/dockerfile/">Dockerfile reference</a>, <a href="https://docs.docker.com/engine/storage/volumes/">Volumes</a>, <a href="https://docs.docker.com/reference/compose-file/">Compose file reference</a>, <a href="https://docs.docker.com/build/building/multi-platform/">Multi-platform builds</a> (official docs)</p>
 <p class="lead"><strong>Docker packs an app with everything it needs into an image, and runs that image as a container: an isolated process.</strong></p>
 <div class="figs"><p><img alt="A Dockerfile becomes an image, and the image starts containers" src="diagrams/docker-overview.svg" /></p>
@@ -86,40 +86,7 @@ docker logs api
 <li><strong><code>.dockerignore</code></strong> lists what must stay out of the image: <code>.git/</code>, <code>.venv/</code>, and <code>.env</code> with its passwords.</li>
 </ul>
 </div></section>
-<section class="split"><h2 id="2-two-stage-build"><span class="n">2</span> <span>Two-stage build</span></h2>
-<p class="lead"><strong>Stage 1 builds the packages with compilers; stage 2 starts clean and copies only the finished packages.</strong></p>
-<div class="figs"><p><img alt="Two stages: only the finished packages are copied" src="diagrams/docker-multistage.svg" /></p>
-</div>
-<div class="text">
-<p><strong>Dockerfile</strong></p>
-<pre><code class="language-dockerfile"># Stage 1: build the packages
-FROM python:3.11-slim AS builder
-RUN apt-get update \
-    &amp;&amp; apt-get install -y --no-install-recommends gcc \
-    &amp;&amp; rm -rf /var/lib/apt/lists/*
-RUN python -m venv /opt/venv
-COPY requirements.txt .
-RUN /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
-
-<span class="c"># Stage 2: the final image</span>
-FROM python:3.11-slim AS runtime
-ENV PATH=&quot;/opt/venv/bin:$PATH&quot; PYTHONUNBUFFERED=1
-COPY --from=builder /opt/venv /opt/venv
-WORKDIR /app
-COPY . .
-RUN useradd --no-create-home appuser
-USER appuser
-EXPOSE 8008
-CMD [&quot;uvicorn&quot;, &quot;main:app&quot;, &quot;--host&quot;, &quot;0.0.0.0&quot;, &quot;--port&quot;, &quot;8008&quot;]
-</code></pre>
-<ul>
-<li>Example (one small FastAPI app): 515 MB with the compiler inside, 292 MB with two stages.</li>
-<li>If no package needs a compiler, one stage on a slim image is enough.</li>
-<li><code>USER appuser</code> runs the app without administrator (root) rights. Files copied before it belong to root, so the app can read but not change them; use <code>COPY --chown=appuser</code> if it must write.</li>
-<li><code>PYTHONUNBUFFERED=1</code> makes Python logs appear at once.</li>
-</ul>
-</div></section>
-<section class="split"><h2 id="3-volume"><span class="n">3</span> <span>Volume</span></h2>
+<section class="split"><h2 id="2-volume"><span class="n">2</span> <span>Volume</span></h2>
 <p class="lead"><strong>A container's own files are deleted with the container; a volume is storage outside it that stays.</strong></p>
 <div class="figs"><p><img alt="Volume: a new container finds the data of the old one" src="diagrams/docker-volume.svg" /></p>
 </div>
@@ -152,7 +119,7 @@ docker run -d --name cache -v redis-data:/data redis:7
 </table></div>
 <p><code>-v redis-data:/data</code> creates the volume if it does not exist yet. <code>docker compose down</code> keeps named volumes. <code>docker compose down -v</code> <strong>deletes them and their data</strong>.</p>
 </div></section>
-<section class="split"><h2 id="4-network-and-ports"><span class="n">4</span> <span>Network and ports</span></h2>
+<section class="split"><h2 id="3-network-and-ports"><span class="n">3</span> <span>Network and ports</span></h2>
 <p class="lead"><strong>Containers on the same network reach each other by name; a published port lets the outside world in.</strong></p>
 <div class="figs"><p><img alt="Network: the browser uses a port and the API uses the name redis" src="diagrams/docker-network.svg" /></p>
 </div>
@@ -168,7 +135,7 @@ docker run -d --name api --network backend -p 8008:8008 myapp:1.0
 <li>The app must listen on <code>0.0.0.0</code>. With <code>127.0.0.1</code> only its own container can reach it.</li>
 </ul>
 </div></section>
-<section class="split"><h2 id="5-docker-compose"><span class="n">5</span> <span>Docker Compose</span></h2>
+<section class="split"><h2 id="4-docker-compose"><span class="n">4</span> <span>Docker Compose</span></h2>
 <p class="lead"><strong>Compose starts many containers from one file, with their network, volumes, settings and start order.</strong></p>
 <div class="figs"><p><img alt="Compose: Redis first, then the API and the worker" src="diagrams/docker-compose.svg" /></p>
 </div>
@@ -214,6 +181,39 @@ docker compose down
 <ul>
 <li><code>depends_on</code> alone waits until the container has <strong>started</strong>. <code>service_healthy</code> waits until it is <strong>ready</strong>.</li>
 <li><code>env_file</code> gives the settings at start, so one image works for test and for production.</li>
+</ul>
+</div></section>
+<section class="split"><h2 id="5-two-stage-build"><span class="n">5</span> <span>Two-stage build</span></h2>
+<p class="lead"><strong>Stage 1 builds the packages with compilers; stage 2 starts clean and copies only the finished packages.</strong></p>
+<div class="figs"><p><img alt="Two stages: only the finished packages are copied" src="diagrams/docker-multistage.svg" /></p>
+</div>
+<div class="text">
+<p><strong>Dockerfile</strong></p>
+<pre><code class="language-dockerfile"># Stage 1: build the packages
+FROM python:3.11-slim AS builder
+RUN apt-get update \
+    &amp;&amp; apt-get install -y --no-install-recommends gcc \
+    &amp;&amp; rm -rf /var/lib/apt/lists/*
+RUN python -m venv /opt/venv
+COPY requirements.txt .
+RUN /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
+
+<span class="c"># Stage 2: the final image</span>
+FROM python:3.11-slim AS runtime
+ENV PATH=&quot;/opt/venv/bin:$PATH&quot; PYTHONUNBUFFERED=1
+COPY --from=builder /opt/venv /opt/venv
+WORKDIR /app
+COPY . .
+RUN useradd --no-create-home appuser
+USER appuser
+EXPOSE 8008
+CMD [&quot;uvicorn&quot;, &quot;main:app&quot;, &quot;--host&quot;, &quot;0.0.0.0&quot;, &quot;--port&quot;, &quot;8008&quot;]
+</code></pre>
+<ul>
+<li>Measured on 2027-01-01 (Docker 29.9, linux/amd64, fastapi + uvicorn + celery): 511 MB with the compiler inside, 288 MB with two stages, 267 MB with one stage and no compiler.</li>
+<li>If no package needs a compiler, one stage on a slim image is enough.</li>
+<li><code>USER appuser</code> runs the app without administrator (root) rights. Files copied before it belong to root, so the app can read but not change them; use <code>COPY --chown=appuser</code> if it must write.</li>
+<li><code>PYTHONUNBUFFERED=1</code> makes Python logs appear at once.</li>
 </ul>
 </div></section>
 <section class="plain"><h2 id="finding-a-problem">Finding a problem</h2>
