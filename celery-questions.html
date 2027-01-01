@@ -62,7 +62,7 @@
 <p><strong>A failed task is not tried again by default; a retry must be set, with a limit and a growing wait.</strong></p>
 <ul>
 <li><code>autoretry_for=(ConnectionError,)</code> names the errors to retry.</li>
-<li><code>retry_backoff=True</code> waits 1, 2, 4 seconds and so on.</li>
+<li><code>retry_backoff=True</code> waits up to 1, 2, 4 seconds and so on. By default the wait is random within that limit (jitter).</li>
 <li><code>max_retries</code> sets the limit. After it, the task state is <code>FAILURE</code>.</li>
 <li>Retry temporary errors only. Wrong input fails every time.</li>
 <li>Save the final failure in the database, so a person can see it and start the job again.</li>
