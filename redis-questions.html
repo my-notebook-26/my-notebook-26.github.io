@@ -160,7 +160,7 @@
 
 <details>
 <summary><span class="n">14</span> <span>A worker crashes in the middle of a job. Is the job lost?</span></summary>
-<p><strong>Not with late acknowledgement; the job was never acknowledged, so it is delivered again after the visibility timeout.</strong></p>
+<p><strong>Usually not with late acknowledgement; the job was never acknowledged, so it can be delivered again after the visibility timeout.</strong></p>
 <ul>
 <li>With <code>task_acks_late=True</code>, Celery acknowledges a job only after it finishes.</li>
 <li>The job can therefore run twice, so the task must be <strong>idempotent</strong>: running it again must not change the result.</li>

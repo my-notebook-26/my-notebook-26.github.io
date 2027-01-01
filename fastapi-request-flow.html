@@ -11,16 +11,24 @@
 <main>
 <section class="split"><h1 id="fastapi-request-flow"><span class="n">6</span> <span>FastAPI request <em>flow</em></span></h1>
 <p class="jump"><a href="#1-middleware">1. Middleware</a> <a href="#2-router">2. Router</a> <a href="#3-dependencies">3. Dependencies</a> <a href="#4-validation">4. Validation</a> <a href="#5-route-service-repository">5. Route, service, repository</a> <a href="#6-def-or-async-def">6. def or async def</a> <a href="#7-errors">7. Errors</a> <a href="#8-work-after-the-response">8. Work after the response</a> <a href="#common-mistakes">Common mistakes</a></p>
+<p class="meta">Level: Intermediate · Documented for: FastAPI 0.115+, Pydantic 2, Python 3.10+ · Last checked: 2027-01-01<br>Sources: <a href="https://fastapi.tiangolo.com/tutorial/dependencies/">Dependencies</a>, <a href="https://fastapi.tiangolo.com/async/">Concurrency and async</a>, <a href="https://fastapi.tiangolo.com/tutorial/response-model/">Response model</a>, <a href="https://fastapi.tiangolo.com/tutorial/handling-errors/">Handling errors</a> (official docs)</p>
 <p class="lead"><strong>The request flow is the fixed order of steps between a request arriving at the server and the response leaving it.</strong></p>
 <div class="figs"><p><img alt="The steps of one request from top to bottom, with the error each step can send and its log line" src="diagrams/fastapi-request-flow-steps.svg" /></p>
 </div>
 <div class="text">
 <ul>
 <li>If a step sends an error, the steps below it are skipped. The session is closed, and the error goes back out through the middleware.</li>
-<li><strong>Uvicorn</strong>, the server program, receives the HTTP request and hands it to step 1.</li>
-<li><strong>ASGI</strong> is the standard between Uvicorn and FastAPI. One thread can serve many requests that are waiting. With the older <strong>WSGI</strong> (classic Flask), each request keeps a thread busy until it is finished.</li>
+<li>A failing dependency (step 3, for example <code>401</code>) stops the request before the body is validated (step 4, <code>422</code>). Only a body that is not valid JSON is refused earlier, with <code>422</code>.</li>
 </ul>
-<p>The sections below follow these steps. Imports and the database setup are left out of the code.</p>
+<p><strong>Key terms</strong></p>
+<ul>
+<li><strong>Uvicorn:</strong> the server program that receives the HTTP request and hands it to step 1.</li>
+<li><strong>ASGI:</strong> the standard between Uvicorn and FastAPI; one thread can serve many requests that are waiting. With the older <strong>WSGI</strong> (classic Flask), each request keeps one worker (a process or a thread) busy until it is finished.</li>
+<li><strong>Pydantic:</strong> the library that checks the input against your classes and type hints.</li>
+<li><strong>Event loop:</strong> one thread that runs all <code>async def</code> code and switches to another request at each <code>await</code>.</li>
+<li><strong>Thread pool:</strong> a set of threads (40 by default) where <code>def</code> routes and <code>def</code> dependencies run, so they do not block the event loop.</li>
+</ul>
+<p>The sections below follow the 9 steps of Fig. 1. Imports and the database setup are left out of the code.</p>
 </div></section>
 <section class="split"><h2 id="1-middleware"><span class="n">1</span> <span>Middleware</span></h2>
 <p class="lead"><strong>Middleware is code that runs around every request: once on the way in, and once on the way out.</strong></p>
@@ -60,7 +68,7 @@ app.include_router(router)  <span class="c"># after the routes are defined</span
     try:
         yield db  <span class="c"># the route uses the session now</span>
     finally:
-        db.close()  <span class="c"># step 9, also after an error</span>
+        db.close()  <span class="c"># step 9 (cleanup), also after an error</span>
 
 DB = Annotated[Session, Depends(get_db)]
 User = Annotated[str, Depends(get_current_user)]  <span class="c"># get_current_user raises the 401</span>

@@ -11,11 +11,20 @@
 <main>
 <section class="split"><h1 id="postgresql"><span class="n">4</span> <span>PostgreSQL</span></h1>
 <p class="jump"><a href="#1-tables-and-keys">1. Tables and keys</a> <a href="#2-joins-and-the-n1-problem">2. Joins and the N+1 problem</a> <a href="#3-index">3. Index</a> <a href="#4-transaction">4. Transaction</a> <a href="#5-row-lock">5. Row lock</a> <a href="#6-connection-pool">6. Connection pool</a> <a href="#7-migration">7. Migration</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
+<p class="meta">Level: Intermediate · Documented for: PostgreSQL 12+, SQLAlchemy 2.0, Alembic, Python 3.10+ · Last checked: 2027-01-01<br>Sources: <a href="https://www.postgresql.org/docs/current/">PostgreSQL docs</a>, <a href="https://www.postgresql.org/docs/current/transaction-iso.html">Transaction isolation</a>, <a href="https://docs.sqlalchemy.org/en/20/">SQLAlchemy 2.0</a>, <a href="https://alembic.sqlalchemy.org/">Alembic</a> (official docs)</p>
 <p class="lead"><strong>PostgreSQL is a relational database: it stores data on disk in tables with fixed columns, and is queried with SQL.</strong></p>
 <div class="figs"><p><img alt="From the API to the disk: SQLAlchemy, the driver and PostgreSQL" src="diagrams/postgresql-overview.svg" /></p>
 </div>
 <div class="text">
 <p>It is the app's <strong>source of truth</strong>: it keeps the permanent data, while Redis keeps data that is temporary or can be rebuilt. The code reaches it through <strong>SQLAlchemy</strong>, a Python library whose <strong>ORM</strong> (Object-Relational Mapper) maps each table to a class and each row to an object.</p>
+<p><strong>Key terms</strong></p>
+<ul>
+<li><strong>Table, row, column:</strong> a table is like a sheet; each row is one record, each column one field with a fixed type.</li>
+<li><strong>SQL:</strong> the language to read and change data, for example <code>SELECT name FROM projects WHERE id = 7;</code> (also <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>).</li>
+<li><strong>Constraint:</strong> a rule the database enforces, such as <code>NOT NULL</code>, <code>UNIQUE</code> or a foreign key.</li>
+<li><strong>Driver:</strong> the library that carries SQL to PostgreSQL over the network, here psycopg2.</li>
+<li><strong>Session:</strong> SQLAlchemy's unit of work: it holds one connection and one transaction until it is closed.</li>
+</ul>
 <div class="table"><table>
 <thead>
 <tr>
@@ -157,8 +166,8 @@ def list_projects(
     ]
 </code></pre>
 <ul>
-<li><strong>SQL injection:</strong> user input that runs as SQL. Never build a query with an f-string; pass values as parameters.</li>
-<li>A large <code>OFFSET</code> is slow, because the skipped rows are still read. For deep pages, continue from the last ID: <code>WHERE id &lt; 980</code>.</li>
+<li><strong>SQL injection:</strong> user input that runs as SQL. Never build the SQL text with an f-string; pass values as parameters. Above, the f-string only builds the search value, which SQLAlchemy sends as a parameter.</li>
+<li>A large <code>OFFSET</code> is slow, because the skipped rows are still read. For deep pages, continue from the last ID: <code>WHERE id &lt; 980 ORDER BY id DESC LIMIT 20</code>.</li>
 </ul>
 </div></section>
 <section class="split"><h2 id="3-index"><span class="n">3</span> <span>Index</span></h2>
@@ -175,13 +184,13 @@ def list_projects(
 );
 CREATE INDEX ix_events_project_time ON events (project_id, created_at);
 
-EXPLAIN ANALYZE                               -- runs the query and shows how it ran
+EXPLAIN ANALYZE                               -- really runs the query, then shows the plan
 SELECT * FROM events WHERE project_id = 42 ORDER BY created_at DESC LIMIT 20;
 </code></pre>
 <div class="table"><table>
 <thead>
 <tr>
-<th>Test on 1 million rows</th>
+<th>Example test on 1 million rows</th>
 <th>Plan</th>
 <th>Time</th>
 </tr>
@@ -200,6 +209,7 @@ SELECT * FROM events WHERE project_id = 42 ORDER BY created_at DESC LIMIT 20;
 </tbody>
 </table></div>
 <ul>
+<li><strong>Reading the plan:</strong> <code>Seq Scan</code> reads every row; <code>Index Scan</code> uses the index. <code>EXPLAIN ANALYZE</code> really executes the statement, so wrap an <code>UPDATE</code> or <code>DELETE</code> in <code>BEGIN; … ROLLBACK;</code>.</li>
 <li><strong>Column order matters:</strong> <code>(project_id, created_at)</code> helps a filter on <code>project_id</code>, or on both. It helps little with <code>created_at</code> alone.</li>
 <li>A primary key and a <code>UNIQUE</code> column get an index automatically. A <strong>foreign key does not</strong>.</li>
 <li>Each index uses disk space and makes <code>INSERT</code> and <code>UPDATE</code> slower, so index only what is often filtered, joined or sorted.</li>
@@ -236,6 +246,9 @@ SELECT * FROM events WHERE project_id = 42 ORDER BY created_at DESC LIMIT 20;
 </tr>
 </tbody>
 </table></div>
+<ul>
+<li><strong>Isolation level:</strong> the default, <code>READ COMMITTED</code>, lets each statement see only data committed before it started. PostgreSQL does this with <strong>MVCC</strong>: an update writes a new version of the row, so readers never wait for writers.</li>
+</ul>
 <pre><code class="language-python">def replace_files(db: Session, project_id: int, names: list[str]):
     try:
         db.execute(delete(File).where(File.project_id == project_id))
@@ -361,7 +374,7 @@ alembic downgrade -1                                <span class="c"># undo the l
 <tr>
 <td><code>CREATE INDEX</code> on a busy table</td>
 <td>nobody can write until it is built</td>
-<td><code>CREATE INDEX CONCURRENTLY</code></td>
+<td><code>CREATE INDEX CONCURRENTLY</code> (not inside a transaction block)</td>
 </tr>
 <tr>
 <td>Money in <code>double precision</code></td>

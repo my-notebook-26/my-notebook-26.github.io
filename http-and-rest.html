@@ -11,6 +11,7 @@
 <main>
 <section class="split"><h1 id="http-and-rest"><span class="n">5</span> <span>HTTP and <em>REST</em></span></h1>
 <p class="jump"><a href="#1-resources-and-urls">1. Resources and URLs</a> <a href="#2-idempotency-and-safe-retries">2. Idempotency and safe retries</a> <a href="#3-status-codes">3. Status codes</a> <a href="#4-lists-pages-filters-sorting">4. Lists: pages, filters, sorting</a> <a href="#5-long-jobs">5. Long jobs</a> <a href="#6-http-caching">6. HTTP caching</a> <a href="#7-cors">7. CORS</a> <a href="#when-not-to-use-it">When not to use it</a> <a href="#common-mistakes">Common mistakes</a></p>
+<p class="meta">Level: Beginner · Documented for: HTTP semantics (RFC 9110), HTTP caching (RFC 9111), FastAPI 0.115+ · Last checked: 2027-01-01<br>Sources: <a href="https://www.rfc-editor.org/rfc/rfc9110">RFC 9110</a>, <a href="https://www.rfc-editor.org/rfc/rfc9111">RFC 9111</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP">MDN HTTP</a> (official docs and RFCs)</p>
 <p class="lead"><strong>HTTP is the protocol between client and server: the client sends a request, the server sends back one response. REST is a style of API design on top of it: URLs name the data, and HTTP methods say what to do with it.</strong></p>
 <div class="figs"><p><img alt="A real request in Chrome's Network panel" src="diagrams/http-and-rest-request.png" /></p>
 </div>
@@ -22,9 +23,15 @@
 <li><strong>Stateless:</strong> the server does not remember earlier requests, so every request carries the login token. Any server can answer it.</li>
 <li><strong>HTTPS</strong> is HTTP inside an encrypted connection (<strong>TLS</strong>).</li>
 </ul>
+<p><strong>Key terms</strong></p>
+<ul>
+<li><strong>REST constraints:</strong> client and server are separate, each request is stateless, answers say if they can be cached, one uniform interface (URLs + methods), and layers such as proxies can sit in between.</li>
+<li><strong>Path and query parameter:</strong> <code>/projects/7</code> names one item in the path; <code>?limit=20</code> after the <code>?</code> is an option.</li>
+<li><strong>Proxy:</strong> a server between client and app (for example nginx) that passes requests on; it sends <code>502</code> or <code>504</code> when the app fails to answer.</li>
+</ul>
 </div></section>
 <section class="split"><h2 id="1-resources-and-urls"><span class="n">1</span> <span>Resources and URLs</span></h2>
-<p class="lead"><strong>A resource is a thing the API works with, such as a project. The URL names it with a plural noun, and the method is the verb.</strong></p>
+<p class="lead"><strong>A resource is a thing the API works with, such as a project. The URL names it with a plural noun (a common convention), and the method is the verb.</strong></p>
 <div class="figs"><p><img alt="The parts of an API URL" src="diagrams/http-and-rest-url.svg" /></p>
 </div>
 <div class="text">
@@ -139,7 +146,8 @@ def translate(project_id: int, idempotency_key: Annotated[str, Header()]):
 <div class="text">
 <ul>
 <li><strong><code>429</code>:</strong> too many requests. <code>Retry-After</code> says how long to wait.</li>
-<li><strong><code>502</code>, <code>503</code>:</strong> the proxy got a bad answer from the app; the app is overloaded or in maintenance.</li>
+<li><strong><code>502</code>:</strong> the proxy got a bad answer from the app. <strong><code>503</code>:</strong> the app is overloaded or in maintenance.</li>
+<li><strong><code>304</code></strong> is not a redirect: it tells the client to use its cached copy (section 6).</li>
 <li>FastAPI sends <code>422</code> for wrong data. Many other APIs use <code>400</code>.</li>
 <li>Use one error format everywhere, such as FastAPI's <code>{"detail": "…"}</code>, and never show a stack trace or SQL.</li>
 </ul>
@@ -164,7 +172,7 @@ def list_projects(
     page = rows[:limit]
     return {&quot;data&quot;: page, &quot;next&quot;: page[-1][&quot;id&quot;] if len(rows) &gt; limit else None}
 </code></pre>
-<p>An empty list is <code>200</code> with <code>[]</code>, not <code>404</code>.</p>
+<p>An empty list is <code>200</code> with <code>"data": []</code>, not <code>404</code>.</p>
 </div></section>
 <section class="split"><h2 id="5-long-jobs"><span class="n">5</span> <span>Long jobs</span></h2>
 <p class="lead"><strong>If the work takes longer than a few seconds, answer <code>202 Accepted</code> with a job ID and do the work in a background worker.</strong></p>

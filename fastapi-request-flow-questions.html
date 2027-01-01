@@ -24,7 +24,7 @@
 
 <details>
 <summary><span class="n">2</span> <span>What is the difference between WSGI and ASGI, and why does FastAPI need ASGI?</span></summary>
-<p><strong>WSGI is a synchronous interface where one request occupies one worker thread; ASGI is its asynchronous successor, where one event loop handles many concurrent connections.</strong></p>
+<p><strong>WSGI is a synchronous interface where one request keeps one worker (a process or a thread) busy until it finishes; ASGI is its asynchronous successor, where one event loop handles many concurrent connections.</strong></p>
 <ul>
 <li>FastAPI routes can be <strong>coroutines</strong> (<code>async def</code>), and a WSGI server cannot run them. An ASGI server such as <strong>Uvicorn</strong> provides the event loop.</li>
 <li>ASGI also supports long-lived connections, such as WebSockets.</li>

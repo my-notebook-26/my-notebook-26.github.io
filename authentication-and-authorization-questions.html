@@ -23,7 +23,17 @@
 </details>
 
 <details>
-<summary><span class="n">2</span> <span>What is the difference between session-based and token-based authentication?</span></summary>
+<summary><span class="n">2</span> <span>How do you store passwords securely?</span></summary>
+<p><strong>With a slow, salted password hash: Argon2id, or bcrypt in older systems. Never in plain text, never encrypted, and never with plain SHA-256.</strong></p>
+<ul>
+<li><strong>Salt:</strong> random for each user and stored inside the hash string. It makes <strong>rainbow tables</strong> useless and gives equal passwords different hashes.</li>
+<li><strong>Work factor:</strong> memory and time cost make each guess expensive, which slows down an <strong>offline brute-force attack</strong> after a data leak.</li>
+<li><strong>Follow-up, why not encryption:</strong> encryption can be reversed by whoever has the key. The server never needs the original password, it only compares hashes.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">3</span> <span>What is the difference between session-based and token-based authentication?</span></summary>
 <p><strong>A session is stateful: the server stores the login and the client holds only a random ID. A JWT is stateless: the client holds the signed login data and the server only verifies the signature.</strong></p>
 <ul>
 <li><strong>Session:</strong> immediate revocation and small cookies, but every request needs a lookup, so all instances need a shared store such as Redis.</li>
@@ -33,7 +43,7 @@
 </details>
 
 <details>
-<summary><span class="n">3</span> <span>What are the parts of a JWT, and is the payload encrypted?</span></summary>
+<summary><span class="n">4</span> <span>What are the parts of a JWT, and is the payload encrypted?</span></summary>
 <p><strong>Header, payload and signature, each Base64URL-encoded; the payload is only encoded, not encrypted, so anyone who holds the token can read it.</strong></p>
 <ul>
 <li><strong>Header:</strong> the algorithm and the key ID (<code>kid</code>). <strong>Payload:</strong> claims such as <code>sub</code>, <code>iss</code>, <code>aud</code>, <code>exp</code>. <strong>Signature:</strong> protects both against changes.</li>
@@ -43,7 +53,7 @@
 </details>
 
 <details>
-<summary><span class="n">4</span> <span>What must an API check in a JWT?</span></summary>
+<summary><span class="n">5</span> <span>What must an API check in a JWT?</span></summary>
 <p><strong>The signature with a trusted key and a fixed list of algorithms, then issuer, audience and expiry; only after that may it trust the claims.</strong></p>
 <ul>
 <li><strong><code>algorithms=["RS256"]</code> must be set in the code.</strong> Otherwise <code>alg: none</code> or <strong>algorithm confusion</strong> is possible: the attacker signs with HS256 and uses the public key as the secret.</li>
@@ -53,7 +63,7 @@
 </details>
 
 <details>
-<summary><span class="n">5</span> <span>How do you log a user out when you use JWTs?</span></summary>
+<summary><span class="n">6</span> <span>How do you log a user out when you use JWTs?</span></summary>
 <p><strong>A self-contained JWT cannot be revoked by itself; it stays valid until <code>exp</code>, so the usual solution is a short-lived access token and a refresh token that is revoked on the server.</strong></p>
 <ul>
 <li>After logout, the refresh token no longer works, and the access token expires within minutes.</li>
@@ -63,22 +73,12 @@
 </details>
 
 <details>
-<summary><span class="n">6</span> <span>Why are there access tokens and refresh tokens, and what is refresh token rotation?</span></summary>
+<summary><span class="n">7</span> <span>Why are there access tokens and refresh tokens, and what is refresh token rotation?</span></summary>
 <p><strong>The access token is sent with every request, so it is short-lived; the refresh token is sent only to the login server and gets new access tokens without a new login.</strong></p>
 <ul>
 <li><strong>Typical lifetimes:</strong> access token 5 to 15 minutes, refresh token days to weeks.</li>
 <li><strong>Rotation:</strong> each refresh returns a new refresh token and makes the old one invalid.</li>
 <li><strong>Reuse detection:</strong> if an old refresh token is used again, there are two holders, so the whole <strong>token family</strong> is revoked and the user must log in again.</li>
-</ul>
-</details>
-
-<details>
-<summary><span class="n">7</span> <span>How do you store passwords securely?</span></summary>
-<p><strong>With a slow, salted password hash: Argon2id, or bcrypt in older systems. Never in plain text, never encrypted, and never with plain SHA-256.</strong></p>
-<ul>
-<li><strong>Salt:</strong> random for each user and stored inside the hash string. It makes <strong>rainbow tables</strong> useless and gives equal passwords different hashes.</li>
-<li><strong>Work factor:</strong> memory and time cost make each guess expensive, which slows down an <strong>offline brute-force attack</strong> after a data leak.</li>
-<li><strong>Follow-up, why not encryption:</strong> encryption can be reversed by whoever has the key. The server never needs the original password, it only compares hashes.</li>
 </ul>
 </details>
 
@@ -160,6 +160,57 @@
 <li>Service B checks signature, <code>iss</code>, <code>aud</code> and the <strong>scopes</strong>. An internal network alone is not proof of identity (<strong>zero trust</strong>).</li>
 <li><strong>Alternatives:</strong> an API key is simple but long-lived, so store only its hash, limit its permissions and rotate it. <strong>mTLS</strong> uses certificates on both sides.</li>
 <li>Secrets belong in a <strong>secret manager</strong>, not in the code. Each service gets its own credentials, so one can be revoked alone.</li>
+</ul>
+</details>
+
+<h2 id="5-more-core-questions">5 more core questions</h2>
+<details>
+<summary><span class="n">16</span> <span>What is MFA, and what are passkeys?</span></summary>
+<p><strong>MFA asks for two different kinds of proof; a passkey replaces the password with a key pair kept on the user's device.</strong></p>
+<ul>
+<li><strong>Factors:</strong> something you know (password), have (phone, security key) or are (fingerprint). An app code (TOTP) is safer than SMS, which can be taken over by a SIM swap.</li>
+<li><strong>Passkey (WebAuthn):</strong> the device keeps the private key, the site stores only the public key, so a database leak reveals nothing useful.</li>
+<li>A passkey works only on the real domain, so a fake login page cannot use it (<strong>phishing-resistant</strong>).</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">17</span> <span>What are SSO and SAML?</span></summary>
+<p><strong>SSO lets one login work for many apps; SAML is an older XML standard for it, and OIDC is the modern JSON and JWT one.</strong></p>
+<ul>
+<li>An <strong>identity provider</strong> (Keycloak, Okta, Entra ID) logs the user in once, and every app trusts its signed answer.</li>
+<li><strong>SAML</strong> sends a signed XML assertion through the browser and is common in large companies. <strong>OIDC</strong> sends an ID token.</li>
+<li>Disabling the account at the identity provider removes access to all apps at once.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">18</span> <span>What is the difference between XSS and CSRF?</span></summary>
+<p><strong>XSS runs an attacker's script inside your page; CSRF makes the user's browser send a request to your site from another site.</strong></p>
+<ul>
+<li><strong>XSS:</strong> escape all output and set a Content Security Policy. <code>HttpOnly</code> hides the cookie, but the script can still send requests as the user.</li>
+<li><strong>CSRF:</strong> works because the browser adds cookies by itself. Use <code>SameSite</code> cookies and a CSRF token. A token sent in the <code>Authorization</code> header is not added automatically, so CSRF does not apply to it.</li>
+<li>XSS breaks CSRF protection too, because the script can read the CSRF token.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">19</span> <span>How do you build a safe password reset?</span></summary>
+<p><strong>Email a long random one-time token that expires soon, store only its hash, and give the same answer whether the email exists or not.</strong></p>
+<ul>
+<li>Token: random (for example 32 bytes), used once, valid for 15 to 60 minutes. Limit how often a reset can be asked for.</li>
+<li>The same message for known and unknown emails, so nobody can find out which accounts exist.</li>
+<li>After the reset: delete the token, end the user's other sessions and refresh tokens, and send a notice email.</li>
+</ul>
+</details>
+
+<details>
+<summary><span class="n">20</span> <span>Why must login run over HTTPS, and what does TLS do?</span></summary>
+<p><strong>TLS encrypts the connection and proves the server's identity, so passwords and tokens cannot be read or changed on the way.</strong></p>
+<ul>
+<li>The server's <strong>certificate</strong>, signed by a trusted authority, proves that it really is the domain in the address bar.</li>
+<li><strong>HSTS</strong> (<code>Strict-Transport-Security</code> header) tells the browser to use only HTTPS for this site from now on.</li>
+<li>TLS protects data only on the way. Stored passwords still need hashing, and stored data may need encryption.</li>
 </ul>
 </details>
 <nav class="pager" aria-label="Previous and next topic"><a class="prev" href="fastapi-request-flow-questions.html">← FastAPI request flow</a></nav>

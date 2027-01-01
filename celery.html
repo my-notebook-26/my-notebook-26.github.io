@@ -91,7 +91,7 @@ celery -A tasks.celery_app worker -Q emails -n email@%h
 </ul>
 </div></section>
 <section class="split"><h2 id="3-late-acknowledgement"><span class="n">3</span> <span>Late acknowledgement</span></h2>
-<p class="lead"><strong>With <code>task_acks_late=True</code>, the message is deleted only after the task finishes, so a crashed task is run again.</strong></p>
+<p class="lead"><strong>With <code>task_acks_late=True</code>, the message is deleted only after the task finishes, so a crashed task can be run again.</strong></p>
 <div class="figs"><p><img alt="Crash: worker A stops halfway and worker B runs the same message" src="diagrams/celery-crash.svg" /></p>
 </div>
 <div class="text">

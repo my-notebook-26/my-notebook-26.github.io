@@ -11,6 +11,7 @@
 <main>
 <section class="plain"><h1 id="authentication-and-authorization"><span class="n">7</span> <span>Authentication and <em>authorization</em></span></h1>
 <p class="jump"><a href="#1-passwords">1. Passwords</a> <a href="#2-session-or-token">2. Session or token</a> <a href="#3-jwt">3. JWT</a> <a href="#4-access-and-refresh-tokens">4. Access and refresh tokens</a> <a href="#5-where-the-browser-keeps-it">5. Where the browser keeps it</a> <a href="#6-login-with-google-oauth-20-and-oidc">6. Login with Google: OAuth 2.0 and OIDC</a> <a href="#7-roles-and-permissions">7. Roles and permissions</a> <a href="#8-access-to-one-record">8. Access to one record</a> <a href="#9-api-keys">9. API keys</a> <a href="#common-mistakes">Common mistakes</a></p>
+<p class="meta">Level: Intermediate · Documented for: OAuth 2.0 (RFC 6749, RFC 9700), PKCE (RFC 7636), JWT (RFC 7519), PyJWT 2, Python 3.10+ · Last checked: 2027-01-01<br>Sources: <a href="https://www.rfc-editor.org/rfc/rfc9700.html">RFC 9700</a>, <a href="https://www.rfc-editor.org/rfc/rfc7519">RFC 7519</a>, <a href="https://www.rfc-editor.org/rfc/rfc7636">RFC 7636</a>, <a href="https://owasp.org/API-Security/editions/2023/en/0x11-t10/">OWASP API Security Top 10 (2023)</a>, <a href="https://cheatsheetseries.owasp.org/">OWASP Cheat Sheets</a> (official docs and RFCs)</p>
 <p class="lead"><strong>Authentication answers "who are you?" and fails with <code>401</code>. Authorization answers "what may you do?" and fails with <code>403</code>.</strong></p>
 <div class="table"><table>
 <thead>
@@ -38,7 +39,16 @@
 </tr>
 </tbody>
 </table></div>
-<p>Passing one check does not mean passing the next. Forgetting check 3 is number 1 in the OWASP list of API security risks.</p>
+<p>Passing one check does not mean passing the next. Forgetting check 3 is number 1 in the OWASP API Security Top 10 (2023).</p>
+<p>A typical request: the browser sends <code>Authorization: Bearer &lt;token&gt;</code> over HTTPS → the API checks the token (<code>401</code>) → the permission (<code>403</code>) → that the record is the user's own (<code>404</code>).</p>
+<p><strong>Key terms</strong></p>
+<ul>
+<li><strong>Header:</strong> a named line sent with a request, such as <code>Authorization: Bearer &lt;token&gt;</code>.</li>
+<li><strong>Bearer token:</strong> whoever holds ("bears") the token is let in, so it must travel only over HTTPS.</li>
+<li><strong>HTTPS (TLS):</strong> HTTP inside an encrypted connection, so nobody on the network can read or change the token.</li>
+<li><strong>Hashing vs encryption:</strong> a hash cannot be turned back (for passwords); encryption can be undone with the key (for data you must read again).</li>
+<li><strong>Identity provider:</strong> the login server (Keycloak, Google) that checks passwords and issues tokens.</li>
+</ul>
 </section>
 <section class="plain"><h2 id="1-passwords"><span class="n">1</span> <span>Passwords</span></h2>
 <p class="lead"><strong>Store only a slow, salted hash of the password, so a stolen database does not reveal the passwords.</strong></p>
@@ -49,6 +59,10 @@
 </ul>
 <pre><code class="language-python">hasher = PasswordHash.recommended()  <span class="c"># Argon2id, from the pwdlib library</span>
 DUMMY_HASH = hasher.hash(&quot;dummy&quot;)
+
+<span class="c"># find_user and save_user are illustrative helpers</span>
+def register(email, password):
+    save_user(email, hasher.hash(password))  <span class="c"># store only the hash</span>
 
 def check_login(email, password):
     user = find_user(email)
@@ -127,7 +141,7 @@ signature  made from both with the private key → the proof
   4. read &quot;sub&quot; → user 42
 </code></pre>
 <p>Only the private key can make a signature that the public key accepts, so a changed token always fails step 2. (With HS256 there is no key pair: the API signs header + payload again with the shared secret and compares.)</p>
-<pre><code class="language-python">claims = jwt.decode(
+<pre><code class="language-python">claims = jwt.decode(  <span class="c"># jwt = the PyJWT library</span>
     token,
     public_key,
     algorithms=[&quot;RS256&quot;],  <span class="c"># fixed here, never read from the token</span>
@@ -177,6 +191,7 @@ signature  made from both with the private key → the proof
 </tbody>
 </table></div>
 <p>Create a <strong>new session ID after login</strong>. Otherwise an attacker can give the user a known ID first and use it later (<strong>session fixation</strong>).</p>
+<p>For a single-page app, a small <strong>backend-for-frontend (BFF)</strong> can keep the tokens on the server and give the browser only an <code>HttpOnly</code> session cookie.</p>
 </section>
 <section class="split"><h2 id="6-login-with-google-oauth-20-and-oidc"><span class="n">6</span> <span>Login with Google: OAuth 2.0 and OIDC</span></h2>
 <p class="lead"><strong>OAuth 2.0 lets an app use an API for the user without the user's password. OpenID Connect (OIDC) adds the login: it tells the app who the user is.</strong></p>
@@ -186,6 +201,7 @@ signature  made from both with the private key → the proof
 <ul>
 <li><strong>Access token:</strong> for the API. <strong>ID token:</strong> for the app, says who logged in. Do not send the ID token to the API.</li>
 <li><strong>PKCE:</strong> the app creates a random <code>code_verifier</code> and first sends only its hash. A stolen code is useless without the verifier.</li>
+<li><strong>Also required (RFC 9700):</strong> the login server accepts only exactly registered redirect URIs; PKCE is a must for browser and mobile apps and recommended for all; CSRF on the login redirect is blocked by PKCE, the OIDC <code>nonce</code> or a <code>state</code> value.</li>
 <li><strong>Service to service, no user:</strong> the <strong>client credentials</strong> flow.</li>
 <li>Do not use the old <strong>implicit</strong> and <strong>password</strong> flows.</li>
 </ul>
@@ -228,6 +244,7 @@ key_hash = hashlib.sha256(key.encode()).hexdigest()  <span class="c"># store onl
 <ul>
 <li>Here SHA-256 is enough, because a long random key cannot be guessed. A password can.</li>
 <li>Give each key an expiry date and only the permissions it needs.</li>
+<li>Send it in a header, never in the URL: URLs end up in logs and browser history.</li>
 </ul>
 </section>
 <section class="plain"><h2 id="common-mistakes">Common mistakes</h2>
